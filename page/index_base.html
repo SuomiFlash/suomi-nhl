@@ -1,0 +1,436 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+#dash-root { --dash-gutter: 0; }
+.fn { --bg: #0b1626; --panel: #12233a; --panel2: #172b46; --line: #24385a; --tx: #e8eef6; --mu: #8ea3bf; --blue: #2f9be6; --red: #e0525e; --gold: #d4a93c;
+  background: radial-gradient(1200px 500px at 50% -120px, #1b3556 0%, var(--bg) 60%); color: var(--tx); font-family: var(--font-anthropic-sans);
+  padding: 0 0 32px; display: flex; flex-direction: column; gap: 20px; min-height: 100%; }
+.fn * { box-sizing: border-box; }
+.fn-ticker { display: flex; gap: 0; overflow-x: auto; background: #08111e; border-bottom: 1px solid var(--line); min-height: 64px; }
+.fn-tk { flex: 0 0 auto; min-width: 150px; padding: 8px 14px; border-right: 1px solid var(--line); font-size: 12px; }
+.fn-tk .st { color: var(--mu); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.fn-tk .tm { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 2px 0; font-weight: 600; }
+.fn-tk .fin { color: var(--gold); font-weight: 500; font-size: 10px; margin-top: 3px; white-space: nowrap; }
+.fn-badge { display: inline-block; min-width: 34px; text-align: center; border-radius: 3px; padding: 1px 6px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+.fn-badge.w { background: #1d6fb0; } .fn-badge.l { background: #a8323c; }
+.fn-tkempty { padding: 20px; color: var(--mu); font-size: 12px; }
+.fn-nav { display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-size: 12px; color: var(--mu); }
+.fn-brand { font-weight: 800; font-style: italic; letter-spacing: .08em; color: var(--tx); border: 2px solid var(--tx); padding: 2px 8px; border-radius: 4px; }
+.fn-hero { text-align: center; padding: 8px 24px 4px; }
+.fn-hero h1 { margin: 0; font-family: var(--font-anthropic-sans); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .02em; font-size: clamp(30px, 6vw, 56px); line-height: 1.05; }
+.fn-hero .sub { color: var(--mu); font-size: 14px; margin: 10px 0 0; }
+.fn-take { color: var(--tx); font-size: 14px; margin: 10px auto 0; max-width: 70ch; }
+.fn-wrap { padding: 0 20px; display: flex; flex-direction: column; gap: 20px; }
+.fn-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.fn-tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; border-top: 3px solid var(--blue); }
+.fn-tile .lbl { font-size: 11px; color: var(--mu); text-transform: uppercase; letter-spacing: .06em; }
+.fn-tile .big { font-weight: 800; font-size: 34px; font-variant-numeric: tabular-nums; margin: 4px 0; font-style: italic; }
+.fn-tile .who { font-size: 12px; color: var(--mu); }
+.fn-tile .who span { color: var(--tx); }
+.fn-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 20px; }
+.fn-panel { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 10px; padding: 0 0 16px; box-shadow: 0 6px 24px rgba(0,0,0,.35); min-width: 0; }
+.fn-ph { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.fn-ph h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.fn-pb { padding: 0 18px; }
+.fn h3 { font-size: 13px; font-weight: 700; margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .05em; color: var(--mu); }
+.fn .dash-select { background-color: #0c1a2d; color: var(--tx); border-color: var(--line); }
+.fn-tablewrap { overflow-x: auto; }
+.fn table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+.fn th, .fn td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid rgba(36,56,90,.6); }
+.fn th { color: var(--mu); font-weight: 600; font-size: 11px; }
+.fn th:first-child, .fn td:first-child, .fn .l { text-align: left; }
+.fn td.hc { color: #fff; font-weight: 700; border-radius: 3px; border-bottom: 2px solid var(--panel); }
+.fn tr.dv th { text-align: center; color: var(--tx); font-size: 12px; background: #0f1e33; border-bottom: 1px solid var(--line); padding: 7px; }
+.fn-good { color: #5fd38a; } .fn-bad { color: #ff7a85; }
+.fn-note { color: var(--mu); font-size: 11px; margin: 8px 0 0; }
+.fn-chart { position: relative; min-height: 220px; }
+.fn-chart svg { display: block; width: 100%; }
+.fn-chart text { fill: var(--mu); font-size: 11px; }
+.fn-chart .domain, .fn-chart .tick line { stroke: #34496b; }
+.fn-tip { position: absolute; pointer-events: none; background: #0a1424; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.5); border-radius: 6px; padding: 6px 9px; font-size: 12px; color: var(--tx); white-space: nowrap; z-index: 3; }
+.fn-legend { display: flex; gap: 14px; font-size: 11px; color: var(--mu); margin-bottom: 4px; }
+.fn-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.fn-pc { min-height: 300px; }
+.pc-top { display: grid; grid-template-columns: 110px 1fr 120px; gap: 12px; align-items: stretch; }
+.pc-num { background: linear-gradient(160deg, #1d3a5f, #0d1b2e); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pc-num b { font-size: 44px; font-weight: 900; font-style: italic; line-height: 1; }
+.pc-num span { font-size: 12px; color: var(--mu); letter-spacing: .1em; margin-top: 4px; }
+.pc-name { font-size: 22px; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1.1; padding-bottom: 6px; border-bottom: 4px solid var(--gold); margin-bottom: 8px; }
+.pc-info { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12px; }
+.pc-info dt { color: var(--mu); } .pc-info dd { margin: 0; font-weight: 600; }
+.pc-big { border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; }
+.pc-big small { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .9; }
+.pc-big b { font-size: 40px; font-weight: 900; font-style: italic; }
+.pc-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.pc-t { text-align: center; }
+.pc-t small { display: block; font-size: 10px; color: var(--mu); font-style: italic; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-t b { display: block; padding: 8px 0; border-radius: 4px; color: #fff; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px; margin-top: 12px; }
+.pc-stats div { background: #0d1b2e; border: 1px solid var(--line); border-radius: 4px; text-align: center; padding: 5px 2px; font-size: 10px; color: var(--mu); }
+.pc-stats b { display: block; font-size: 16px; color: var(--tx); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .pc-top { grid-template-columns: 80px 1fr; } .pc-big { grid-column: 1 / -1; padding: 6px; } .pc-tiles { grid-template-columns: repeat(2, 1fr); } }
+.fn details { color: var(--mu); font-size: 12px; padding: 0 22px; }
+.fn details li { margin: 4px 0; }
+</style>
+
+<div class="fn">
+  <div class="fn-ticker" id="ticker" data-source="games" data-draw="ticker"></div>
+  <div class="fn-nav"><span class="fn-brand">SUOMI NHL</span><span>Night of <span data-draw="nightdate" class="dash-skeleton">—</span></span></div>
+
+  <header class="fn-hero" id="top">
+    <h1>Finnish Hockey Stats</h1>
+    <p class="sub">Every Finn in the NHL — last night's games, season form and NHL EDGE puck-and-player tracking.</p>
+    <p class="fn-take dash-skeleton" id="takeaway" data-draw="takeaway">—</p>
+  </header>
+
+  <div class="fn-wrap">
+    <section id="kpis" class="fn-tiles">
+      <div class="fn-tile" id="kpi-played"><div class="lbl">Finns in action last night</div>
+        <div class="big dash-skeleton" data-draw="kpi-played" data-source="night_totals" data-field="played" data-row="0">—</div>
+        <div class="who">of <span data-draw="kpi-roster" data-source="roster_count" data-field="total" data-row="0">—</span> Finns on NHL rosters</div></div>
+      <div class="fn-tile" id="kpi-points"><div class="lbl">Finnish points last night</div>
+        <div class="big dash-skeleton" data-draw="kpi-points" data-source="night_totals" data-field="points" data-row="0">—</div>
+        <div class="who"><span data-draw="kpi-goals" data-source="night_totals" data-field="goals" data-row="0">—</span> goals by Finns</div></div>
+      <div class="fn-tile" id="kpi-leader"><div class="lbl">Season points leader</div>
+        <div class="big dash-skeleton" data-draw="kpi-leader-p">—</div><div class="who" data-draw="kpi-leader-who">—</div></div>
+      <div class="fn-tile" id="kpi-hot"><div class="lbl">Hottest — points, last 5 games</div>
+        <div class="big dash-skeleton" data-draw="kpi-hot-p">—</div><div class="who" data-draw="kpi-hot-who">—</div></div>
+    </section>
+
+    <div class="fn-grid2">
+      <section class="fn-panel" id="player">
+        <div class="fn-ph"><h2>Player Cards</h2><select class="dash-select" id="fn-player" aria-label="Player" data-source="skaters" data-draw="playerpick"></select></div>
+        <div class="fn-pb">
+          <div class="fn-pc" id="player-card" data-draw="pcard">—</div>
+          <h3 id="log-h">Last 10 games</h3>
+          <div class="fn-legend"><span><i class="fn-sw" style="background:#2f9be6"></i>Goals</span><span><i class="fn-sw" style="background:#d4a93c"></i>Assists</span></div>
+          <div class="fn-chart" id="log-chart" data-source="skater_log" data-draw="logbars"></div>
+          <h3 id="shots-h">Shot locations (season)</h3>
+          <div class="fn-chart" id="shot-chart" data-source="shots" data-draw="shotbars"></div>
+        </div>
+      </section>
+
+      <section class="fn-panel" id="teams">
+        <div class="fn-ph"><h2>Standings — teams with Finns</h2></div>
+        <div class="fn-pb fn-tablewrap">
+          <table id="standings" data-source="standings" data-row-key="team">
+            <thead><tr><th data-field="team">Team</th><th data-field="pts">PTS</th><th data-field="gp">GP</th><th data-field="pts_pct">PTS%</th><th data-field="l10" class="l">L10</th><th data-field="streak" class="l">Strk</th><th data-field="finns" class="l">Finns</th></tr></thead>
+            <tbody data-draw="standings"></tbody>
+          </table>
+          <p class="fn-note">Grouped by division, ranked within it. PTS% shaded from red (weak) to blue (strong).</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="fn-grid2">
+      <section class="fn-panel" id="lastnight">
+        <div class="fn-ph"><h2>Last night — Finnish performers</h2></div>
+        <div class="fn-pb">
+          <div class="fn-tablewrap"><table id="performers" data-source="night" data-row-key="player">
+            <thead><tr><th data-field="player">Player</th><th data-field="team" class="l">Team</th><th data-field="opp" class="l">Opp</th><th data-field="result" class="l">Res</th><th data-field="line" class="l">Line</th><th data-field="toi">TOI</th><th data-field="pm">+/−</th><th data-field="svp">SV%</th><th data-field="star">Star</th></tr></thead>
+            <tbody data-draw="performers"></tbody></table></div>
+          <h3 id="goals-h">Finnish goals and assists</h3>
+          <div class="fn-tablewrap"><table id="goals" data-source="goals" data-row-key="game,period,time">
+            <thead><tr><th data-field="game">Game</th><th data-field="period" class="l">Per</th><th data-field="time" class="l">Time</th><th data-field="scorer" class="l">Scorer</th><th data-field="assists" class="l">Assists</th><th data-field="strength" class="l">Str</th><th data-field="score_after">Score</th></tr></thead>
+            <tbody data-draw="goals"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="fn-panel" id="goalies">
+        <div class="fn-ph"><h2>Goaltenders</h2></div>
+        <div class="fn-pb">
+          <div class="fn-tablewrap"><table id="goalie-table" data-source="goalies" data-row-key="player">
+            <thead><tr><th data-field="player">Goalie</th><th data-field="team" class="l">Team</th><th data-field="gp">GP</th><th data-field="w">W</th><th data-field="l">L</th><th data-field="otl">OTL</th><th data-field="gaa">GAA</th><th data-field="svp">SV%</th><th data-field="hd_svp">HD SV%</th><th data-field="last5_svp">L5 SV%</th></tr></thead>
+            <tbody data-draw="goalies"></tbody></table></div>
+          <h3 id="hdsv-h">High-danger save % vs NHL average</h3>
+          <div class="fn-chart" id="hdsv-chart" data-source="goalies" data-draw="hdsv" style="min-height:200px"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="fn-panel" id="season">
+      <div class="fn-ph"><h2>Season leaders — Finnish skaters</h2>
+        <select class="dash-select" id="fn-sort" aria-label="Sort skaters by">
+          <option value="p">Sort: Points</option><option value="g">Sort: Goals</option><option value="p_per_gp">Sort: Points per game</option>
+          <option value="last5_p">Sort: Points, last 5</option><option value="toi_min">Sort: Ice time</option>
+          <option value="hd_goals">Sort: High-danger goals</option><option value="speed_kmh">Sort: Top speed</option><option value="shot_kmh">Sort: Hardest shot</option>
+        </select></div>
+      <div class="fn-pb fn-tablewrap">
+        <table id="skaters" data-source="skaters" data-row-key="player">
+          <thead><tr><th data-field="player">Player</th><th data-field="team" class="l">Team</th><th data-field="pos" class="l">Pos</th><th data-field="gp">GP</th><th data-field="g">G</th><th data-field="a">A</th><th data-field="p">P</th><th data-field="p_per_gp">P/GP</th><th data-field="pm">+/−</th><th data-field="ppg">PPG</th><th data-field="sog">SOG</th><th data-field="sh_pct">SH%</th><th data-field="toi_min">TOI</th><th data-field="last5_p">L5 P</th><th data-field="pt_streak">Strk</th><th data-field="hd_goals">HD G</th><th data-field="speed_kmh">Max km/h</th><th data-field="shot_kmh">Shot km/h</th></tr></thead>
+          <tbody data-draw="skaters"></tbody>
+        </table>
+        <p class="fn-note">HD G, Max km/h and Shot km/h are shaded by NHL percentile at the player's position (red low, blue high). TOI is average per game.</p>
+      </div>
+    </section>
+
+    <section class="fn-panel" id="edge">
+      <div class="fn-ph"><h2>EDGE tracking — skating speed vs shot power</h2>
+        <div class="fn-legend"><span><i class="fn-sw" style="background:#2f9be6"></i>Forwards</span><span><i class="fn-sw" style="background:#d4a93c"></i>Defense</span></div></div>
+      <div class="fn-pb"><div class="fn-chart" id="edge-scatter" data-source="skaters" data-draw="scatter"></div>
+        <p class="fn-note">Each dot is a Finnish skater's season peak. Dashed lines are the NHL averages for forwards.</p></div>
+    </section>
+  </div>
+
+  <details id="defs"><summary>What the deep stats mean</summary><ul>
+    <li>NHL EDGE is the league's puck- and player-tracking system. Percentiles compare a player with every NHL player at his position this season; 50 is average.</li>
+    <li>EDGE score is the average of a skater's eight EDGE percentiles shown on his card.</li>
+    <li>Bursts count how often he skates faster than 20 mph (32 km/h). Distance is total kilometres skated this season.</li>
+    <li>High-danger shots and goals come from the slot and crease. HD SV% is a goalie's save rate on those shots.</li>
+    <li>OZ time is the share of his ice time spent in the attacking zone.</li>
+  </ul></details>
+</div>
+
+<script>
+(function () {
+  const f1 = d3.format('.1f'), f2 = d3.format('.2f'), f3 = (v) => v == null ? '—' : d3.format('.3f')(v).replace(/^0/, '');
+  const pctTxt = (v) => v == null ? '—' : Math.round(v * 100) + 'th';
+  const mins = (v) => v == null ? '—' : Math.floor(v) + ':' + String(Math.round((v % 1) * 60)).padStart(2, '0');
+  const heatI = d3.scaleLinear().domain([0, 0.5, 1]).range(['#c0313d', '#3b4c66', '#1f8fe0']).interpolate(d3.interpolateRgb).clamp(true);
+  window.FN = { f1, f2, f3, pctTxt, mins, heat: heatI, dfmt: d3.utcFormat('%a %b %-d, %Y'), dshort: d3.utcFormat('%b %-d'), sel: null, sort: 'p',
+    C: { blue: '#2f9be6', red: '#e0525e', gold: '#d4a93c', mute: '#4a5f80', grid: '#23385a', ref: '#8ea3bf' } };
+  window.FN.mark = (el, src, field, where) => { el.setAttribute('data-source', src); el.setAttribute('data-field', field); if (where) el.setAttribute('data-where', where); return el; };
+  window.FN.span = (txt, src, field, where, tag) => { const s = document.createElement(tag || 'span'); s.textContent = txt; return src ? window.FN.mark(s, src, field, where) : s; };
+  window.FN.tip = (host) => { let t = host.querySelector('.fn-tip'); if (!t) { t = document.createElement('div'); t.className = 'fn-tip'; t.hidden = true; host.appendChild(t); } return t; };
+  window.FN.showTip = (host, tip, ev, lines) => {
+    tip.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); d.textContent = l; if (i === 0) d.style.fontWeight = '700'; return d; }));
+    tip.hidden = false; const r = host.getBoundingClientRect(); let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+    if (x + tip.offsetWidth > host.clientWidth) x = ev.clientX - r.left - tip.offsetWidth - 12; tip.style.left = Math.max(0, x) + 'px'; tip.style.top = y + 'px';
+  };
+  window.FN.done = (el, st) => { if (st !== 'loading') el.classList.remove('dash-skeleton'); };
+  window.FN.cls = (pct) => pct == null ? '' : pct >= 0.75 ? 'fn-good' : pct <= 0.25 ? 'fn-bad' : '';
+})();
+
+dash.calc('night_totals', { title: 'Last-night Finnish totals', description: 'Finns who played last night, their points and goals.', inputs: ['night'],
+  fn: (night) => [{ played: night.length, points: d3.sum(night, (r) => r.p || 0), goals: d3.sum(night, (r) => r.g || 0) }] });
+dash.calc('roster_count', { title: 'Finns on NHL rosters', description: 'Skaters plus goalies who have played this season.', inputs: ['skaters', 'goalies'],
+  fn: (skaters, goalies) => [{ skaters: skaters.length, goalies: goalies.length, total: skaters.length + goalies.length }] });
+dash.calc('edge_pct', { title: 'EDGE percentiles (0–100) and EDGE score', description: 'Each skater\'s NHL EDGE percentiles as whole numbers, and their average as the EDGE score.', inputs: ['skaters'],
+  fn: (skaters) => skaters.map((r) => { const k = { speed: r.speed_pctile, bursts: r.bursts20_pctile, shot: r.shot_pctile, dist: r.dist_pctile, dist_max: r.dist_max_pctile, hd_shots: r.hd_shots_pctile, hd_goals: r.hd_goals_pctile, oz: r.oz_time_pctile };
+    const o = { player: r.player }; const vals = []; for (const [n, v] of Object.entries(k)) { o[n] = v == null ? null : Math.round(v * 100); if (v != null) vals.push(v); }
+    o.score = vals.length ? Math.round(d3.mean(vals) * 100) : null; return o; }) });
+
+document.querySelectorAll('#fn-sort').forEach((s) => s.addEventListener('change', () => { window.FN.sort = s.value; dash.draw('skaters'); }));
+</script>
+
+<script>
+const F = window.FN;
+dash.draw('nightdate', (el) => {
+  const g = dash.data('games'); F.done(el, g.status); const r = g.status === 'ok' && g.data[0];
+  if (r) { F.mark(el, 'games', 'date', 'date=' + r.date); el.textContent = F.dfmt(new Date(r.date + 'T00:00:00Z')); } else el.textContent = '—';
+});
+dash.draw('ticker', (el) => {
+  const g = dash.data('games');
+  if (g.status === 'error') { el.textContent = 'Game results failed to load.'; return; }
+  if (g.status !== 'ok') { el.replaceChildren(); return; }
+  if (!g.data.length) { const d = document.createElement('div'); d.className = 'fn-tkempty'; d.textContent = 'No NHL games last night.'; el.replaceChildren(d); return; }
+  el.replaceChildren(...g.data.map((r) => {
+    const c = document.createElement('div'); c.className = 'fn-tk'; c.id = 'game-' + r.away + '-' + r.home; const w = 'game=' + r.game;
+    const st = document.createElement('div'); st.className = 'st'; st.append(F.span(r.ending, 'games', 'ending', w)); c.append(st);
+    for (const side of ['away', 'home']) {
+      const row = document.createElement('div'); row.className = 'tm';
+      const b = F.span(String(r[side + '_score']), 'games', side + '_score', w); b.className = 'fn-badge ' + (r.winner === r[side] ? 'w' : 'l');
+      row.append(F.span(r[side], 'games', side, w), b); c.append(row);
+    }
+    if (r.finns && r.finns !== '—') { const f = document.createElement('div'); f.className = 'fin'; f.append(document.createTextNode('FIN: '), F.span(r.finns, 'games', 'finns', w)); c.append(f); }
+    return c;
+  }));
+});
+dash.draw('takeaway', (el) => {
+  const n = dash.data('night'), s = dash.data('skaters');
+  if (n.status !== 'ok' || s.status !== 'ok') { F.done(el, n.status); el.textContent = '—'; return; }
+  F.done(el, 'ok'); const parts = [];
+  const sk = n.data.filter((r) => r.p != null).sort((a, b) => b.p - a.p || b.g - a.g);
+  if (!n.data.length) parts.push(document.createTextNode('No Finns played last night. '));
+  else if (sk.length && sk[0].p > 0) { const t = sk[0];
+    parts.push(F.span(t.player, 'night', 'player', 'player=' + t.player), document.createTextNode(' led the Finns last night with '),
+      F.span(String(t.p), 'night', 'p', 'player=' + t.player), document.createTextNode((t.p === 1 ? ' point' : ' points') + ' (' + t.line + ') vs ' + t.opp + '. ')); }
+  else parts.push(document.createTextNode('No Finnish skater scored last night. '));
+  const ld = s.data.slice().sort((a, b) => b.p - a.p)[0];
+  if (ld) parts.push(F.span(ld.player, 'skaters', 'player', 'player=' + ld.player), document.createTextNode(' leads all Finns with '),
+    F.span(String(ld.p), 'skaters', 'p', 'player=' + ld.player), document.createTextNode(' points this season.'));
+  el.replaceChildren(...parts);
+});
+dash.draw('kpi-played', (el) => { const t = dash.data('night_totals'); F.done(el, t.status); el.textContent = t.status === 'ok' ? t.data[0].played : '—'; });
+dash.draw('kpi-points', (el) => { const t = dash.data('night_totals'); F.done(el, t.status); el.textContent = t.status === 'ok' ? t.data[0].points : '—'; });
+dash.draw('kpi-goals', (el) => { const t = dash.data('night_totals'); el.textContent = t.status === 'ok' ? t.data[0].goals : '—'; });
+dash.draw('kpi-roster', (el) => { const t = dash.data('roster_count'); el.textContent = t.status === 'ok' ? t.data[0].total : '—'; });
+function topBy(field) { const s = dash.data('skaters'); return s.status === 'ok' && s.data.length ? s.data.slice().sort((a, b) => b[field] - a[field] || b.p - a.p)[0] : null; }
+dash.draw('kpi-leader-p', (el) => { F.done(el, dash.data('skaters').status); const r = topBy('p'); if (!r) { el.textContent = '—'; return; } F.mark(el, 'skaters', 'p', 'player=' + r.player); el.textContent = r.p; });
+dash.draw('kpi-leader-who', (el) => { const r = topBy('p'); if (!r) { el.textContent = '—'; return; }
+  el.replaceChildren(F.span(r.player, 'skaters', 'player', 'player=' + r.player), document.createTextNode(' · ' + r.team + ' · '), F.span(r.g + 'G', 'skaters', 'g', 'player=' + r.player), document.createTextNode(' '), F.span(r.a + 'A', 'skaters', 'a', 'player=' + r.player)); });
+dash.draw('kpi-hot-p', (el) => { F.done(el, dash.data('skaters').status); const r = topBy('last5_p'); if (!r) { el.textContent = '—'; return; } F.mark(el, 'skaters', 'last5_p', 'player=' + r.player); el.textContent = r.last5_p; });
+dash.draw('kpi-hot-who', (el) => { const r = topBy('last5_p'); if (!r) { el.textContent = '—'; return; }
+  el.replaceChildren(F.span(r.player, 'skaters', 'player', 'player=' + r.player), document.createTextNode(' · ' + r.team + ' · point streak '), F.span(String(r.pt_streak), 'skaters', 'pt_streak', 'player=' + r.player)); });
+
+function rowsTable(tbody, rows, cols) {
+  tbody.replaceChildren(...rows.map((r) => { const tr = document.createElement('tr');
+    cols.forEach((c) => { const td = document.createElement('td'); const v = c.f ? c.f(r) : r[c.k]; td.textContent = v == null || v === '' ? '—' : v;
+      if (c.l) td.className = 'l'; if (c.cls) td.className += ' ' + c.cls(r);
+      if (c.heat) { const p = c.heat(r); if (p != null) { td.classList.add('hc'); td.style.background = F.heat(p); } } tr.append(td); });
+    return tr; }));
+}
+function tableStatus(tb, st, n, msg) {
+  if (st === 'error') { tb.replaceChildren(); const td = tb.insertRow().insertCell(); td.colSpan = n; td.className = 'l'; td.textContent = msg; return false; }
+  if (st !== 'ok') { tb.replaceChildren(); return false; } return true;
+}
+dash.draw('performers', (tb) => {
+  const d = dash.data('night'); if (!tableStatus(tb, d.status, 9, 'Last night\'s lines failed to load.')) return;
+  if (!d.data.length) { tableStatus(tb, 'error', 9, 'No Finns played last night.'); return; }
+  rowsTable(tb, d.data.slice().sort((a, b) => (b.p ?? -1) - (a.p ?? -1)), [{ k: 'player' }, { k: 'team', l: 1 }, { k: 'opp', l: 1 },
+    { k: 'result', l: 1, cls: (r) => r.result === 'W' ? 'fn-good' : 'fn-bad' }, { k: 'line', l: 1 }, { k: 'toi', f: (r) => F.mins(r.toi) },
+    { k: 'pm', f: (r) => r.pm == null ? null : (r.pm > 0 ? '+' : '') + r.pm }, { k: 'svp', f: (r) => r.svp == null ? null : F.f3(r.svp) },
+    { k: 'star', f: (r) => r.star ? '★'.repeat(4 - r.star) : null, cls: () => 'fn-star' }]);
+  tb.querySelectorAll('.fn-star').forEach((td) => { td.style.color = F.C.gold; });
+});
+dash.draw('goals', (tb) => {
+  const d = dash.data('goals'); if (!tableStatus(tb, d.status, 7, 'Goal list failed to load.')) return;
+  if (!d.data.length) { tableStatus(tb, 'error', 7, 'No Finnish goals or assists last night.'); return; }
+  rowsTable(tb, d.data, [{ k: 'game' }, { k: 'period', l: 1 }, { k: 'time', l: 1 }, { k: 'scorer', l: 1 }, { k: 'assists', l: 1 }, { k: 'strength', l: 1 }, { k: 'score_after' }]);
+});
+dash.draw('skaters', (tb) => {
+  const d = dash.data('skaters'); if (!tableStatus(tb, d.status, 18, 'Skater stats failed to load.')) return;
+  const k = F.sort; const rows = d.data.slice().sort((a, b) => (b[k] ?? -1) - (a[k] ?? -1) || b.p - a.p);
+  rowsTable(tb, rows, [{ k: 'player' }, { k: 'team', l: 1 }, { k: 'pos', l: 1 }, { k: 'gp' }, { k: 'g' }, { k: 'a' }, { k: 'p' },
+    { k: 'p_per_gp', f: (r) => F.f2(r.p_per_gp) }, { k: 'pm', f: (r) => (r.pm > 0 ? '+' : '') + r.pm, cls: (r) => r.pm > 0 ? 'fn-good' : r.pm < 0 ? 'fn-bad' : '' }, { k: 'ppg' }, { k: 'sog' },
+    { k: 'sh_pct', f: (r) => F.f1(r.sh_pct * 100) }, { k: 'toi_min', f: (r) => F.mins(r.toi_min) }, { k: 'last5_p' },
+    { k: 'pt_streak', f: (r) => r.pt_streak ? r.pt_streak + ' gm' : null, cls: (r) => r.pt_streak >= 3 ? 'fn-good' : '' },
+    { k: 'hd_goals', heat: (r) => r.hd_goals_pctile }, { k: 'speed_kmh', f: (r) => r.speed_kmh == null ? null : F.f1(r.speed_kmh), heat: (r) => r.speed_pctile },
+    { k: 'shot_kmh', f: (r) => r.shot_kmh == null ? null : F.f1(r.shot_kmh), heat: (r) => r.shot_pctile }]);
+});
+dash.draw('goalies', (tb) => {
+  const d = dash.data('goalies'); if (!tableStatus(tb, d.status, 10, 'Goalie stats failed to load.')) return;
+  rowsTable(tb, d.data.slice().sort((a, b) => b.gp - a.gp), [{ k: 'player' }, { k: 'team', l: 1 }, { k: 'gp' }, { k: 'w' }, { k: 'l' }, { k: 'otl' },
+    { k: 'gaa', f: (r) => F.f2(r.gaa), heat: (r) => r.gaa_pctile }, { k: 'svp', f: (r) => F.f3(r.svp), heat: (r) => r.svp_pctile },
+    { k: 'hd_svp', f: (r) => F.f3(r.hd_svp), heat: (r) => r.hd_svp_pctile }, { k: 'last5_svp', f: (r) => F.f3(r.last5_svp) }]);
+});
+dash.draw('standings', (tb) => {
+  const d = dash.data('standings'); if (!tableStatus(tb, d.status, 7, 'Standings failed to load.')) return;
+  const order = ['Atlantic', 'Metropolitan', 'Central', 'Pacific']; const out = [];
+  for (const div of order) { const rows = d.data.filter((r) => r.division === div).sort((a, b) => a.div_rank - b.div_rank); if (!rows.length) continue;
+    const h = document.createElement('tr'); h.className = 'dv'; const th = document.createElement('th'); th.colSpan = 7; th.textContent = div; h.append(th); out.push(h);
+    const tmp = document.createElement('tbody');
+    rowsTable(tmp, rows, [{ k: 'team', f: (r) => r.div_rank + '. ' + r.team }, { k: 'pts' }, { k: 'gp' },
+      { k: 'pts_pct', f: (r) => F.f3(r.pts_pct), heat: (r) => (r.pts_pct - 0.3) / 0.5 }, { k: 'l10', l: 1 }, { k: 'streak', l: 1, cls: (r) => /^W/.test(r.streak) ? 'fn-good' : 'fn-bad' }, { k: 'finns', l: 1 }]);
+    [...tmp.rows].forEach((tr, i) => { tr.setAttribute('data-key', encodeURIComponent(rows[i].team)); out.push(tr); }); }
+  tb.replaceChildren(...out);
+});
+</script>
+
+<script>
+const G = window.FN, C = window.FN.C;
+function chartMsg(el, st, what) { if (st === 'error') { el.replaceChildren(); el.textContent = what + ' failed to load.'; return false; } if (st !== 'ok') { el.replaceChildren(); return false; } return true; }
+const axisStyle = (g) => g.selectAll('line,path').style('stroke', '#34496b');
+
+dash.draw('playerpick', (sel) => {
+  const d = dash.data('skaters'); const rows = d.status === 'ok' ? d.data.slice().sort((a, b) => b.p - a.p) : [];
+  if (!G.sel && rows.length) G.sel = rows[0].player;
+  sel.replaceChildren(...rows.map((r) => new Option(r.player + ' — ' + r.team, r.player))); sel.value = G.sel || '';
+  sel.onchange = () => { G.sel = sel.value; ['pcard', 'logbars', 'shotbars'].forEach((n) => dash.draw(n)); };
+});
+
+dash.draw('pcard', (el) => {
+  const d = dash.data('skaters'), ep = dash.data('edge_pct');
+  if (!chartMsg(el, d.status, 'Player data')) { if (d.status !== 'error') el.textContent = '—'; return; }
+  const r = d.data.find((x) => x.player === G.sel) || d.data[0]; if (!r) { el.textContent = '—'; return; }
+  const e = ep.status === 'ok' ? ep.data.find((x) => x.player === r.player) : null;
+  const w = 'player=' + r.player, S = (t, f, tag) => G.span(t, 'skaters', f, w, tag), E = (t, f, tag) => G.span(t, 'edge_pct', f, w, tag);
+  const top = document.createElement('div'); top.className = 'pc-top';
+  const num = document.createElement('div'); num.className = 'pc-num'; num.append(S('#' + r.num, 'num', 'b'), S(r.team, 'team'));
+  const mid = document.createElement('div'); const nm = S(r.player, 'player', 'div'); nm.className = 'pc-name';
+  const info = document.createElement('dl'); info.className = 'pc-info';
+  const add = (k, node) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.append(node); info.append(dt, dd); };
+  add('Pos', S(r.pos, 'pos')); add('Age', S(String(r.age), 'age')); add('TOI', S(G.mins(r.toi_min), 'toi_min')); add('Born', S(r.birthplace, 'birthplace'));
+  mid.append(nm, info);
+  const big = document.createElement('div'); big.className = 'pc-big'; const sc = e ? e.score : null; big.style.background = sc == null ? '#3b4c66' : G.heat(sc / 100);
+  const bs = document.createElement('small'); bs.textContent = 'EDGE score'; big.append(bs, E(sc == null ? '—' : String(sc), 'score', 'b'));
+  top.append(num, mid, big);
+  const tiles = document.createElement('div'); tiles.className = 'pc-tiles';
+  [['Top speed', 'speed'], ['Speed bursts', 'bursts'], ['Shot power', 'shot'], ['Distance', 'dist'], ['Max km / game', 'dist_max'], ['HD shots', 'hd_shots'], ['HD goals', 'hd_goals'], ['OZ time', 'oz']].forEach(([lbl, f]) => {
+    const t = document.createElement('div'); t.className = 'pc-t'; const s = document.createElement('small'); s.textContent = lbl; const v = e ? e[f] : null;
+    const b = E(v == null ? '—' : String(v), f, 'b'); b.style.background = v == null ? '#3b4c66' : G.heat(v / 100); t.append(s, b); tiles.append(t); });
+  const st = document.createElement('div'); st.className = 'pc-stats';
+  [['GP', String(r.gp), 'gp'], ['G', String(r.g), 'g'], ['A', String(r.a), 'a'], ['P', String(r.p), 'p'], ['P/GP', G.f2(r.p_per_gp), 'p_per_gp'], ['+/−', (r.pm > 0 ? '+' : '') + r.pm, 'pm'], ['PPG', String(r.ppg), 'ppg'], ['SOG', String(r.sog), 'sog']]
+    .forEach(([l, v, f]) => { const dv = document.createElement('div'); dv.append(S(v, f, 'b'), document.createTextNode(l)); st.append(dv); });
+  const note = document.createElement('p'); note.className = 'fn-note'; note.textContent = 'Tiles are NHL EDGE percentiles vs all players at his position this season (50 = league average).';
+  el.replaceChildren(top, tiles, st, note);
+});
+
+dash.draw('logbars', (el) => {
+  const d = dash.data('skater_log'); if (!chartMsg(el, d.status, 'Game log')) return;
+  const rows = d.data.filter((x) => x.player === G.sel).slice().reverse(); if (!rows.length) { el.textContent = 'No games this season.'; return; }
+  const W = el.clientWidth, H = 200, m = { t: 10, r: 8, b: 40, l: 26 };
+  const x = d3.scaleBand().domain(rows.map((r) => r.date)).range([m.l, W - m.r]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, Math.max(3, d3.max(rows, (r) => r.p))]).range([H - m.b, m.t]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Goals and assists in each of the last games for ' + G.sel);
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickFormat(d3.format('d')).tickSize(-(W - m.l - m.r))).call((g) => g.selectAll('line').style('stroke', C.grid)).call((g) => g.select('.domain').remove());
+  const xa = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0).tickFormat((dt) => rows.find((r) => r.date === dt).opp)).call(axisStyle);
+  xa.selectAll('.tick text').attr('dy', '1.1em'); xa.selectAll('.tick').append('text').attr('y', 28).text((dt) => G.dshort(new Date(dt + 'T00:00:00Z')));
+  const b = svg.append('g').selectAll('g').data(rows).join('g');
+  b.append('rect').attr('x', (r) => x(r.date)).attr('width', x.bandwidth()).attr('y', (r) => y(r.g)).attr('height', (r) => y(0) - y(r.g)).attr('rx', 2).style('fill', C.blue);
+  b.append('rect').attr('x', (r) => x(r.date)).attr('width', x.bandwidth()).attr('y', (r) => y(r.p)).attr('height', (r) => y(r.g) - y(r.p)).attr('rx', 2).style('fill', C.gold);
+  b.append('rect').attr('x', (r) => x(r.date)).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.b - m.t).style('fill', 'transparent');
+  el.replaceChildren(svg.node()); const tip = G.tip(el);
+  b.on('pointermove', (ev, r) => G.showTip(el, tip, ev, [G.dshort(new Date(r.date + 'T00:00:00Z')) + (r.home_away === 'H' ? ' vs ' : ' @ ') + r.opp, r.g + ' G, ' + r.a + ' A, ' + r.sog + ' SOG', 'TOI ' + G.mins(r.toi) + ', +/− ' + r.pm])).on('pointerleave', () => { tip.hidden = true; });
+});
+
+dash.draw('shotbars', (el) => {
+  const d = dash.data('shots'); if (!chartMsg(el, d.status, 'Shot locations')) return;
+  const rows = d.data.filter((x) => x.player === G.sel && x.shots > 0).sort((a, b) => b.shots - a.shots);
+  if (!rows.length) { el.textContent = 'No tracked shots on goal this season.'; return; }
+  const W = el.clientWidth, rowH = 22, lw = 130, H = rows.length * rowH + 8;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.shots)]).range([lw, W - 32]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Shots on goal by rink area for ' + G.sel);
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * rowH + 4})`);
+  g.append('text').attr('x', 0).attr('y', 12).text((r) => r.area);
+  g.append('rect').attr('x', lw).attr('y', 2).attr('height', 14).attr('rx', 2).attr('width', (r) => x(r.shots) - lw).style('fill', (r) => ['Low Slot', 'Crease', 'High Slot'].includes(r.area) ? C.red : C.mute);
+  g.append('text').attr('x', (r) => x(r.shots) + 4).attr('y', 13).style('fill', '#e8eef6').text((r) => r.shots);
+  el.replaceChildren(svg.node()); el.style.minHeight = '0';
+});
+
+dash.draw('scatter', (el) => {
+  const d = dash.data('skaters'); if (!chartMsg(el, d.status, 'Tracking data')) return;
+  const rows = d.data.filter((r) => r.speed_kmh != null && r.shot_kmh != null && r.gp >= 5);
+  const W = el.clientWidth, H = Math.max(260, Math.min(420, W * 0.5)), m = { t: 28, r: 16, b: 40, l: 48 };
+  const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.speed_kmh)).nice().range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.shot_kmh)).nice().range([H - m.b, m.t]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Scatter of Finnish skaters: top skating speed against hardest shot');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, W / 90))).call(axisStyle);
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r))).call((g) => g.selectAll('line').style('stroke', C.grid)).call((g) => g.select('.domain').remove());
+  svg.append('text').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text('Top skating speed, km/h');
+  svg.append('text').attr('x', 4).attr('y', 12).text('Hardest shot, km/h');
+  const f = rows.find((r) => r.group === 'F');
+  if (f) { svg.append('line').attr('x1', x(f.speed_league)).attr('x2', x(f.speed_league)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', C.ref).style('stroke-dasharray', '4 3').style('opacity', .6);
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(f.shot_league)).attr('y2', y(f.shot_league)).style('stroke', C.ref).style('stroke-dasharray', '4 3').style('opacity', .6); }
+  el.replaceChildren(svg.node()); const tip = G.tip(el);
+  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.speed_kmh)).attr('cy', (r) => y(r.shot_kmh)).attr('r', 6)
+    .style('fill', (r) => r.group === 'D' ? C.gold : C.blue).style('stroke', '#0b1626').style('stroke-width', 1.5)
+    .on('pointermove', (ev, r) => G.showTip(el, tip, ev, [r.player + ' (' + r.team + ', ' + r.pos + ')', 'Top speed ' + G.f1(r.speed_kmh) + ' km/h · ' + G.pctTxt(r.speed_pctile) + ' pct', 'Hardest shot ' + G.f1(r.shot_kmh) + ' km/h · ' + G.pctTxt(r.shot_pctile) + ' pct']))
+    .on('pointerleave', () => { tip.hidden = true; });
+  const lab = rows.filter((r) => r.speed_pctile >= 0.9 || r.shot_pctile >= 0.9).sort((a, b) => (b.speed_pctile + b.shot_pctile) - (a.speed_pctile + a.shot_pctile));
+  const lg = svg.append('g'), boxes = [];
+  lab.forEach((r) => {
+    const right = x(r.speed_kmh) > W - 100, t = lg.append('text').attr('y', y(r.shot_kmh) + 4).style('fill', '#e8eef6').text(r.player.split(' ').slice(-1)[0]);
+    const tw = t.node().getComputedTextLength() || r.player.length * 6, x0 = right ? x(r.speed_kmh) - 9 - tw : x(r.speed_kmh) + 9; t.attr('x', x0);
+    const b = { x0, x1: x0 + tw, y0: y(r.shot_kmh) - 8, y1: y(r.shot_kmh) + 6 };
+    const hit = boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0) || rows.some((o) => o !== r && Math.abs(x(o.speed_kmh) - (b.x0 + b.x1) / 2) < tw / 2 + 6 && y(o.shot_kmh) > b.y0 - 6 && y(o.shot_kmh) < b.y1 + 6);
+    if (hit) t.remove(); else boxes.push(b);
+  });
+});
+
+dash.draw('hdsv', (el) => {
+  const d = dash.data('goalies'); if (!chartMsg(el, d.status, 'Goalie tracking')) return;
+  const rows = d.data.filter((r) => r.hd_svp != null).sort((a, b) => b.hd_svp - a.hd_svp);
+  const W = el.clientWidth, rowH = 26, lw = Math.min(170, W * 0.4), H = rows.length * rowH + 26; const lgv = rows[0] ? rows[0].hd_svp_league : 0.8;
+  const x = d3.scaleLinear().domain([Math.min(0.6, d3.min(rows, (r) => r.hd_svp)), Math.max(0.9, d3.max(rows, (r) => r.hd_svp))]).range([lw, W - 44]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'High-danger save percentage per Finnish goalie against the NHL average');
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * rowH + 4})`);
+  g.append('text').attr('x', 0).attr('y', 14).text((r) => r.player + ' (' + r.team + ')');
+  g.append('rect').attr('x', lw).attr('y', 3).attr('height', 14).attr('rx', 2).attr('width', (r) => Math.max(1, x(r.hd_svp) - lw)).style('fill', (r) => r.hd_svp >= lgv ? C.blue : C.red);
+  g.append('text').attr('x', (r) => x(r.hd_svp) + 4).attr('y', 14).style('fill', '#e8eef6').text((r) => G.f3(r.hd_svp));
+  svg.append('line').attr('x1', x(lgv)).attr('x2', x(lgv)).attr('y1', 0).attr('y2', H - 20).style('stroke', C.ref).style('stroke-dasharray', '3 3');
+  svg.append('text').attr('x', x(lgv)).attr('y', H - 6).attr('text-anchor', 'middle').text('NHL avg ' + G.f3(lgv));
+  el.replaceChildren(svg.node()); const tip = G.tip(el);
+  g.on('pointermove', (ev, r) => G.showTip(el, tip, ev, [r.player, 'HD SV% ' + G.f3(r.hd_svp) + ' · ' + G.pctTxt(r.hd_svp_pctile) + ' pct', 'Overall SV% ' + G.f3(r.svp) + ', GAA ' + G.f2(r.gaa)])).on('pointerleave', () => { tip.hidden = true; });
+});
+</script>
