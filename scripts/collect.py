@@ -369,5 +369,21 @@ for g in tsc.get("games", []):
                      "as": g["awayTeam"].get("score"), "hs": g["homeTeam"].get("score")})
 upcoming.sort(key=lambda r: r["start"] or "")
 print("today's games with Finns", len(upcoming))
-json.dump({"injuries": injuries, "moves": moves, "news": news, "today": upcoming}, open("raw/news.json", "w"), ensure_ascii=False)
+# NHL top-5 leaders (all nationalities)
+leaders = []
+sk = get(f"{API}/v1/skater-stats-leaders/current?categories=points,goals,assists,plusMinus&limit=5") or {}
+gl_ = get(f"{API}/v1/goalie-stats-leaders/current?categories=wins,savePctg,goalsAgainstAverage&limit=5") or {}
+for o in (sk, gl_):
+    for cat, lst in o.items():
+        for i, p in enumerate(lst or []):
+            leaders.append({"kind": "leader", "cat": cat, "rank": i + 1, "id": p["id"], "player": p["firstName"]["default"] + " " + p["lastName"]["default"],
+                            "team": p.get("teamAbbrev"), "pos": p.get("position"), "value": p.get("value")})
+fin_ids = {p["id"] for p in FINS}
+bc = dict(zip(sorted({r["id"] for r in leaders}), pmap(lambda i: (get(f"{API}/v1/player/{i}/landing") or {}).get("birthCountry"), sorted({r["id"] for r in leaders}))))
+for r in leaders:
+    r["country"] = "FIN" if r["id"] in fin_ids else bc.get(r["id"])
+    if r["cat"] == "savePctg" and r["value"] is not None: r["value"] = round(r["value"], 3)
+    if r["cat"] == "goalsAgainstAverage" and r["value"] is not None: r["value"] = round(r["value"], 2)
+print("leaders", len(leaders))
+json.dump({"injuries": injuries, "moves": moves, "news": news, "today": upcoming, "leaders": leaders}, open("raw/news.json", "w"), ensure_ascii=False)
 print("news", len(news), "rumours", sum(1 for n in news if n["tag"] == "rumor"))

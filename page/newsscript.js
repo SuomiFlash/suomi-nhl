@@ -48,3 +48,16 @@ dash.draw('todaylist', (el) => {
     if (r.venue) c.append(mk('div', 'nw-meta', r.venue));
     return c; }));
 });
+
+const ISO2 = { CAN: 'CA', USA: 'US', SWE: 'SE', FIN: 'FI', RUS: 'RU', DEU: 'DE', CZE: 'CZ', SVK: 'SK', CHE: 'CH', AUT: 'AT', DNK: 'DK', NOR: 'NO', LVA: 'LV', BLR: 'BY', SVN: 'SI', FRA: 'FR', GBR: 'GB', AUS: 'AU', KAZ: 'KZ', UKR: 'UA', NLD: 'NL', ITA: 'IT', POL: 'PL', JPN: 'JP', LTU: 'LT', EST: 'EE', HUN: 'HU', KOR: 'KR' };
+const flag = (c) => { const t = ISO2[c]; return t ? String.fromCodePoint(...[...t].map((ch) => 127397 + ch.charCodeAt(0))) : ''; };
+dash.draw('leaders', (el) => {
+  const rows = dash.data('news').data.filter((r) => r.kind === 'leader');
+  if (!rows.length) { el.replaceChildren(mk('p', 'fn-note', tr('noleaders', 'Leaders not available.'))); return; }
+  const cats = [['points', tr('lpts', 'Points')], ['goals', tr('lg', 'Goals')], ['assists', tr('la', 'Assists')], ['plusMinus', '+/−'], ['wins', tr('lw', 'Goalie wins')], ['savePctg', tr('lsv', 'Save %')], ['goalsAgainstAverage', tr('lgaa', 'Goals-against avg')]];
+  el.replaceChildren(...cats.filter(([k]) => rows.some((r) => r.cat === k)).map(([k, lbl]) => { const c = mk('div', 'ld-card'); c.append(mk('h3', 'ld-h', lbl));
+    rows.filter((r) => r.cat === k).sort((a, b) => a.rank - b.rank).forEach((r) => { const row = mk('div', 'ld-row' + (r.country === 'FIN' ? ' fin' : ''));
+      const v = k === 'savePctg' ? NW.f3(r.value) : k === 'goalsAgainstAverage' ? NW.f2(r.value) : (k === 'plusMinus' && r.value > 0 ? '+' : '') + r.value;
+      row.append(mk('span', 'ld-rk', r.rank + '.'), mk('span', 'ld-fl', flag(r.country)), mk('span', 'ld-nm', r.player), mk('span', 'ld-tm', r.team + (r.country ? ' · ' + r.country : '')), mk('b', 'ld-v', v)); c.append(row); });
+    return c; }));
+});
