@@ -269,3 +269,105 @@ for r in gall:
                round(g5["xGoals"] - g5["goals"], 2) if g5 else None])
 json.dump({"AH": AH, "adv": adv, "trend": trend, "gk": gk, "season": season_start}, open("raw/mp.json", "w"), ensure_ascii=False)
 print("moneypuck skaters", len(adv), "trend", len(trend), "goalies", len(gk))
+
+# ---------- news, rumours, injuries and roster moves
+import re, unicodedata
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
+from urllib.parse import quote
+
+
+def fold(s):
+    return unicodedata.normalize("NFD", s or "").encode("ascii", "ignore").decode().lower()
+
+
+now = datetime.now(timezone.utc)
+last = {}
+for p in FINS:
+    last.setdefault(fold(p["n"].split(" ", 1)[1]), []).append(p)
+
+# injuries (ESPN public JSON)
+injuries = []
+inj = get("https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries") or {}
+for team in inj.get("injuries", []):
+    for i in team.get("injuries", []):
+        a = i.get("athlete") or {}
+        fn = fold(a.get("displayName"))
+        p = next((q for q in FINS if fold(q["n"]) == fn), None)
+        if not p: continue
+        det = i.get("details") or {}
+        sc, lc = i.get("shortComment") or "", i.get("longComment") or ""
+        injuries.append({"kind": "injury", "player": p["n"], "team": p["t"], "date": (i.get("date") or "")[:10], "status": i.get("status"),
+                         "detail": det.get("type"), "ret": (det.get("returnDate") or "")[:10] or None,
+                         "title": sc if len(sc) > 25 else (lc or sc), "source": "ESPN", "url": None})
+print("injuries", len(injuries))
+
+# roster moves: compare today's rosters with the previous run (kept in state/ by the Actions cache)
+os.makedirs("state", exist_ok=True)
+prev = json.load(open("state/roster.json")) if os.path.exists("state/roster.json") else None
+hist = json.load(open("state/moves.json")) if os.path.exists("state/moves.json") else []
+cur = {str(p["id"]): {"n": p["n"], "t": p["t"]} for p in FINS}
+today = now.strftime("%Y-%m-%d")
+if prev:
+    for pid, c in cur.items():
+        o = prev.get(pid)
+        if not o: hist.append({"date": today, "player": c["n"], "team": c["t"], "move": "added", "from": None})
+        elif o["t"] != c["t"]: hist.append({"date": today, "player": c["n"], "team": c["t"], "move": "team", "from": o["t"]})
+    for pid, o in prev.items():
+        if pid not in cur: hist.append({"date": today, "player": o["n"], "team": o["t"], "move": "removed", "from": None})
+cut = (now - timedelta(days=30)).strftime("%Y-%m-%d")
+hist = [h for h in hist if h["date"] >= cut]
+json.dump(cur, open("state/roster.json", "w"), ensure_ascii=False)
+json.dump(hist, open("state/moves.json", "w"), ensure_ascii=False)
+moves = [{"kind": "move", **h} for h in hist]
+print("moves", len(moves), "(first run has no baseline)" if prev is None else "")
+
+# news + rumours (Google News RSS, English and Finnish)
+RUMOR = re.compile(r"rumou?r|trade (talk|bait|target|candidate|interest|market|rumou?r)|could be traded|on the block|linked to|interest in|eyeing|kauppahuhu|huhu|kiinnostun|siirtohuhu|kaupattava|trade board|insider|reportedly|sources say", re.I)
+TRADE = re.compile(r"\btraded?\b|\bacquires?\b|\bsigns?\b|\bsigned\b|extension|waivers|recalled|assigned|placed on|loukkaant|kaupattiin|sopimus|siirtyy|waiver", re.I)
+names = sorted({p["n"].split(" ", 1)[1] for p in FINS})
+q_names = "(" + " OR ".join(f'"{n}"' for n in names) + ")"
+feeds = [("en", f"NHL {q_names} when:4d", "hl=en-US&gl=US&ceid=US:en"),
+         ("en", f"NHL (trade OR rumor OR rumors OR insider) {q_names} when:7d", "hl=en-US&gl=US&ceid=US:en"),
+         ("fi", f"NHL {q_names} when:4d", "hl=fi&gl=FI&ceid=FI:fi")]
+seen, news = set(), []
+for lang, q, loc in feeds:
+    xml = get(f"https://news.google.com/rss/search?q={quote(q)}&{loc}", as_text=True)
+    if not xml: continue
+    try: root = ET.fromstring(xml)
+    except ET.ParseError: continue
+    for it in root.iter("item"):
+        title = (it.findtext("title") or "").strip(); link = it.findtext("link") or ""
+        src = it.find("source"); source = (src.text if src is not None else "") or ""
+        if source and title.endswith(" - " + source): title = title[: -len(source) - 3]
+        key = fold(title)[:80]
+        if not title or key in seen or not link.startswith("https://"): continue
+        tf = fold(title)
+        who = [p for ln, ps in last.items() if re.search(r"\b" + re.escape(ln) + r"\b", tf) for p in ps]
+        if not who: continue
+        try: dt = parsedate_to_datetime(it.findtext("pubDate"))
+        except Exception: continue  # noqa: BLE001
+        if (now - dt).days > 7: continue
+        seen.add(key)
+        news.append({"kind": "news", "player": ", ".join(sorted({p["n"] for p in who}))[:80], "team": who[0]["t"], "date": dt.strftime("%Y-%m-%dT%H:%MZ"),
+                     "title": title[:220], "source": source[:60], "url": link, "lang": lang,
+                     "tag": "rumor" if RUMOR.search(title) else ("move" if TRADE.search(title) else "news")})
+news.sort(key=lambda r: r["date"], reverse=True)
+news = news[:40]
+# today's games involving Finns (the evening after "last night", US Eastern date)
+today_et = (datetime.fromisoformat(night) + timedelta(days=1)).strftime("%Y-%m-%d")
+tsc = get(f"{API}/v1/score/{today_et}") or {}
+hurt = {i["player"]: i["status"] for i in injuries}
+upcoming = []
+for g in tsc.get("games", []):
+    a, h = g["awayTeam"]["abbrev"], g["homeTeam"]["abbrev"]
+    fa = [p for p in FINS if p["t"] == a]; fh = [p for p in FINS if p["t"] == h]
+    if not fa and not fh: continue
+    lab = lambda ps: ", ".join(p["n"] + (" (" + hurt[p["n"]] + ")" if p["n"] in hurt else "") for p in ps)
+    upcoming.append({"kind": "today", "date": today_et, "start": g.get("startTimeUTC"), "away": a, "home": h, "state": g.get("gameState"),
+                     "venue": (g.get("venue") or {}).get("default"), "finns_away": lab(fa), "finns_home": lab(fh),
+                     "as": g["awayTeam"].get("score"), "hs": g["homeTeam"].get("score")})
+upcoming.sort(key=lambda r: r["start"] or "")
+print("today's games with Finns", len(upcoming))
+json.dump({"injuries": injuries, "moves": moves, "news": news, "today": upcoming}, open("raw/news.json", "w"), ensure_ascii=False)
+print("news", len(news), "rumours", sum(1 for n in news if n["tag"] == "rumor"))

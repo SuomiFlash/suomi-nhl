@@ -32,6 +32,11 @@ def data(D):
         r["result"] = RES.get(r["result"], r["result"])
         r["score"] = r["score"].replace(" OT", " JA").replace(" SO", " VL")
         if r.get("decision") is not None: r["decision"] = DEC.get(r["decision"], r["decision"])
+    ST = {"Injured Reserve": "loukkaantunut", "Long-Term Injured Reserve": "pitkäaikaisesti loukkaantunut", "Day-To-Day": "epävarma", "Out": "sivussa", "Suspension": "pelikielto"}
+    for r in D.get("news", []):
+        if r.get("kind") == "today":
+            for k in ("finns_away", "finns_home"):
+                for a, b in ST.items(): r[k] = (r[k] or "").replace("(" + a + ")", "(" + b + ")")
     return D
 
 PAIRS = [
@@ -103,6 +108,12 @@ PAIRS = [
  ('<li>Finishing: goals minus expected goals per 60. 1st assists: primary assists per 60 at 5-on-5. Penalties: penalties drawn minus taken per 60.</li>', '<li>Viimeistely: maalit miinus odotetut maalit per 60. Ensisyötöt: ensimmäiset syötöt per 60 tasakentällä. Jäähyt: hankitut miinus otetut jäähyt per 60.</li>'),
  ('<li>Takeaways and giveaways are counted by NHL arena scorers, which vary from rink to rink — compare with care.</li>', '<li>Riistot ja menetykset kirjaavat areenoiden tilastoijat, ja käytäntö vaihtelee hallista toiseen – vertaa varoen.</li>'),
  ('<li>Sources: NHL public API (scores, rosters, stats, game logs) and MoneyPuck.com (expected goals). Updated automatically every morning.</li>', '<li>Lähteet: NHL:n julkinen rajapinta (tulokset, kokoonpanot, tilastot, otteluloki) ja MoneyPuck.com (odotetut maalit). Päivittyy automaattisesti joka aamu.</li>'),
+ ('<h2>News, rumours &amp; injuries</h2><span class="fn-note" style="margin:0">Updated every morning</span>', '<h2>Uutiset, huhut ja loukkaantumiset</h2><span class="fn-note" style="margin:0">Päivittyy joka aamu</span>'),
+ ('<button class="on" data-tab="all">All</button><button data-tab="rumor">Rumours</button><button data-tab="move">Transactions</button><button data-tab="fi">In Finnish</button>', '<button class="on" data-tab="all">Kaikki</button><button data-tab="rumor">Huhut</button><button data-tab="move">Siirrot</button><button data-tab="fi">Suomeksi</button>'),
+ ('>Injuries</h3>', '>Loukkaantumiset</h3>'), ('>Roster moves (30 days)</h3>', '>Kokoonpanomuutokset (30 pv)</h3>'),
+ ('Headlines link to the original article. Rumours are flagged from headline wording, so treat them as rumours. Injury reports: ESPN. News: Google News.', 'Otsikot vievät alkuperäiseen juttuun. Huhut tunnistetaan otsikon sanamuodosta – suhtaudu niihin huhuina. Loukkaantumiset: ESPN. Uutiset: Google News.'),
+ ("const NT = window.NEWS_T || {};", "const NT = {now: 'juuri nyt', h: ' t sitten', d: ' pv sitten', noinj: 'Ei suomalaisia loukkaantumislistalla.', 'Injured Reserve': 'Loukkaantumislista', 'Day-To-Day': 'Päivittäin arvioitava', 'Out': 'Sivussa', 'Long-Term Injured Reserve': 'Pitkäaikainen loukkaantumislista', 'Suspension': 'Pelikielto', 'Upper Body': 'Yläkroppa', 'Lower Body': 'Alakroppa', 'Undisclosed': 'Ei kerrottu', ret: 'Arvioitu paluu', nomoves: 'Ei muutoksia vielä – muutokset tunnistetaan päivästä toiseen, joten lista täyttyy seuraavien päivitysten myötä.', added: 'Nostettu NHL-kokoonpanoon', removed: 'Pois NHL-kokoonpanosta (AHL, waiver tai loukkaantuminen)', trade: 'Kauppa / siirto', callup: 'Nosto', down: 'Lähetetty alas', nonews: 'Ei uutisia tästä aiheesta viime päiviltä.', rumor: 'Huhu', movetag: 'Siirto', notoday: 'Tänään ei suomalaisten otteluita.', et: '(USA itä)', fit: '(Suomi)', live: 'KÄYNNISSÄ', final: 'Päättynyt'};"),
+ ("<h2>Today's games with Finns</h2><span class=\"fn-note\" style=\"margin:0\">Start times: US Eastern and Finland</span>", '<h2>Tänään pelaavat suomalaiset</h2><span class="fn-note" style="margin:0">Alkamisajat: USA:n itärannikko ja Suomi</span>'),
  # JS strings
  ("F.span(r.g + 'G', 'skaters', 'g'", "F.span(r.g + 'M', 'skaters', 'g'"),
  ("F.span(r.a + 'A', 'skaters', 'a'", "F.span(r.a + 'S', 'skaters', 'a'"),
