@@ -1,0 +1,45 @@
+name: Update dashboard
+
+on:
+  schedule:
+    - cron: "30 7 * * *"   # 07:30 UTC = 9:30 in Finland (winter) – after the night's games
+    - cron: "30 12 * * *"  # 12:30 UTC – second run picks up MoneyPuck's daily refresh
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect data and build pages
+        run: |
+          python scripts/collect.py
+          python scripts/build.py raw/data.json out
+          python scripts/build_gl.py
+          python scripts/build_adv.py
+          python scripts/make_site.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
