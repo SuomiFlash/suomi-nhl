@@ -116,7 +116,7 @@ def make(h, data, LANG, TITLE):
       window.dash = { data, calc: (id, o) => { calcs[id] = o; }, loader: () => {}, onData: (fn) => { onData.push(fn); },
         draw: (name, fn) => { if (fn) draws[name] = typeof fn === 'function' ? fn : (el) => fn.update(el, fn.mount(el)); else run(name); },
         colors: ['#2f9be6', '#d4a93c', '#e0525e', '#5fd38a'], params: () => ({}), setParams: () => {}, resetParams: () => {}, setLink: () => {}, refresh: () => {} };
-      const all = () => { if (!window.FN.sel) window.FN.sel = window.__DATA.skaters.slice().sort((a, b) => b.p - a.p)[0].player; onData.forEach((f) => f()); Object.keys(draws).forEach(run); document.querySelectorAll('.dash-skeleton').forEach((e) => e.classList.remove('dash-skeleton')); };
+      const all = () => { if (!window.FN.sel) window.FN.sel = window.__DATA.skaters.filter((r) => r.fin !== false).sort((a, b) => b.p - a.p)[0].player; onData.forEach((f) => f()); Object.keys(draws).forEach(run); document.querySelectorAll('.dash-skeleton').forEach((e) => e.classList.remove('dash-skeleton')); };
       window.addEventListener('load', all); let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(all, 150); });
     })();
     </script>'''
@@ -137,6 +137,23 @@ def make(h, data, LANG, TITLE):
     return doc
 
 import copy
+
+FINF = [
+ ("fn: (skaters, goalies) => [{ skaters: skaters.length, goalies: goalies.length, total: skaters.length + goalies.length }]",
+  "fn: (skaters, goalies) => { const s = skaters.filter((r) => r.fin !== false); return [{ skaters: s.length, goalies: goalies.length, total: s.length + goalies.length }]; }"),
+ ("const ld = s.data.slice().sort((a, b) => b.p - a.p)[0];", "const ld = s.data.filter((r) => r.fin !== false).sort((a, b) => b.p - a.p)[0];"),
+ ("s.data.slice().sort((a, b) => b[field] - a[field] || b.p - a.p)[0]", "s.data.filter((r) => r.fin !== false).sort((a, b) => b[field] - a[field] || b.p - a.p)[0]"),
+ ("const rows = d.data.slice().sort((a, b) => (b[k] ?? -1) - (a[k] ?? -1) || b.p - a.p);", "const rows = d.data.filter((r) => r.fin !== false).sort((a, b) => (b[k] ?? -1) - (a[k] ?? -1) || b.p - a.p);"),
+ ("add('Pos', r.pos); add('Age', String(r.age));", "add('Pos', r.pos); add('Age', String(r.age)); if (r.fin === false) add('Country', r.country || '');"),
+ ("const k = H.asort; const rows = d.data.slice().sort(", "const k = H.asort; const rows = d.data.filter((r) => r.fin !== false).sort("),
+ ("const rows = d.data.filter((r) => r.eligible && r.evo_p != null && r.evd_p != null);", "const rows = d.data.filter((r) => r.fin !== false && r.eligible && r.evo_p != null && r.evd_p != null);"),
+ ("const sk = dash.data('skaters').data.slice().sort((a, b) => b.p - a.p)", "const all = dash.data('skaters').data.slice().sort((a, b) => b.p - a.p), sk = all.filter((r) => r.fin !== false), ex = all.filter((r) => r.fin === false)"),
+ ("sel.replaceChildren(og1, og2); sel.value = Q.sel || '';", "const og3 = document.createElement('optgroup'); og3.label = 'NHL top scorers'; og3.append(...ex.map((r) => new Option(r.player + ' — ' + r.team + ' · ' + r.p + ' P · ' + (r.country || ''), r.player)));\n  sel.replaceChildren(og1, og2, ...(ex.length ? [og3] : [])); sel.value = Q.sel || '';"),
+]
+for a, b2 in FINF:
+    assert a in h, a[:50]
+    h = h.replace(a, b2)
+h = h.replace("const all = () => { if (!window.FN.sel)", "const all = () => { if (!window.FN.sel)")
 h = h.replace('    </section>\n\n    <div class="fn-grid2">', '    </section>\n' + '\n    <section class="fn-panel" id="leaders">\n      <div class="fn-ph"><h2>NHL leaders – top 5</h2><span class="fn-note" style="margin:0">All nationalities · Finns highlighted</span></div>\n      <div class="fn-pb ld-grid" data-draw="leaders" id="leader-list"></div>\n    </section>\n' + '\n    <div class="fn-grid2">', 1)
 h = h.replace('</style>', '.ld-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }\n.ld-card { background: #0d1b2e; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }\n.ld-h { margin: 0 0 6px !important; color: var(--tx) !important; }\n.ld-row { display: grid; grid-template-columns: 22px 22px minmax(0, 1fr) auto; gap: 4px 6px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid rgba(36,56,90,.6); font-size: 13px; }\n.ld-row:last-child { border-bottom: 0; }\n.ld-rk { color: var(--mu); font-variant-numeric: tabular-nums; }\n.ld-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ld-tm { grid-column: 3; font-size: 10px; color: var(--mu); }\n.ld-v { grid-column: 4; grid-row: 1; font-variant-numeric: tabular-nums; }\n.ld-row.fin .ld-nm { color: var(--gold); font-weight: 700; }\n' + '</style>', 1)
 h = h.replace('  <div class="fn-wrap">\n    <section id="kpis"', '  <div class="fn-wrap">' + '\n    <section class="fn-panel" id="today">\n      <div class="fn-ph"><h2>Today\'s games with Finns</h2><span class="fn-note" style="margin:0">Start times: US Eastern and Finland</span></div>\n      <div class="fn-pb td-grid" data-draw="todaylist" id="today-list"></div>\n    </section>\n' + '\n    <section class="fn-panel" id="news">\n      <div class="fn-ph"><h2>News, rumours &amp; injuries</h2><span class="fn-note" style="margin:0">Updated every morning</span></div>\n      <div class="fn-pb nw-grid">\n        <div class="nw-col nw-main"><div class="nw-tabs"><button class="on" data-tab="all">All</button><button data-tab="rumor">Rumours</button><button data-tab="move">Transactions</button><button data-tab="fi">In Finnish</button></div>\n          <div data-draw="newslist" id="news-list"></div></div>\n        <div class="nw-col"><h3 id="inj-h">Injuries</h3><div data-draw="injlist" id="inj-list"></div>\n          <h3 id="moves-h">Roster moves (30 days)</h3><div data-draw="movelist" id="move-list"></div></div>\n      </div>\n      <p class="fn-note fn-pb">Headlines link to the original article. Rumours are flagged from headline wording, so treat them as rumours. Injury reports: ESPN. News: Google News.</p>\n    </section>\n' + '    <section id="kpis"', 1)

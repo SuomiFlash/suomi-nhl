@@ -64,9 +64,21 @@ for t, r in zip(teams, pmap(lambda t: get(f"{API}/v1/roster/{t}/current"), teams
                 FINS.append({"id": p["id"], "n": p["firstName"]["default"] + " " + p["lastName"]["default"], "t": t, "pos": p["positionCode"],
                              "num": p.get("sweaterNumber"), "city": (p.get("birthCity") or {}).get("default"), "dob": p.get("birthDate"),
                              "h": p.get("heightInCentimeters"), "w": p.get("weightInKilograms"), "sh": p.get("shootsCatches")})
+for p in FINS: p.update({"fin": True, "country": "FIN"})
 ids = {p["id"] for p in FINS}
 print("finns", len(FINS))
-club = dict(zip(sorted({p["t"] for p in FINS}), pmap(lambda t: get(f"{API}/v1/club-stats/{t}/now"), sorted({p["t"] for p in FINS}))))
+# NHL top-10 point leaders who are not Finnish get full player cards too
+EXTRA = []
+top = (get(f"{API}/v1/skater-stats-leaders/current?categories=points&limit=10") or {}).get("points", [])
+for q, l in zip(top, pmap(lambda q: get(f"{API}/v1/player/{q['id']}/landing"), top)):
+    if q["id"] in ids or not l: continue
+    EXTRA.append({"id": q["id"], "n": l["firstName"]["default"] + " " + l["lastName"]["default"], "t": l.get("currentTeamAbbrev") or q.get("teamAbbrev"),
+                  "pos": l.get("position"), "num": l.get("sweaterNumber"), "city": (l.get("birthCity") or {}).get("default"), "dob": l.get("birthDate"),
+                  "h": l.get("heightInCentimeters"), "w": l.get("weightInKilograms"), "sh": l.get("shootsCatches"), "fin": False, "country": l.get("birthCountry")})
+TRACK = FINS + EXTRA
+track_ids = {p["id"] for p in TRACK}
+print("extra top scorers", len(EXTRA))
+club = dict(zip(sorted({p["t"] for p in TRACK}), pmap(lambda t: get(f"{API}/v1/club-stats/{t}/now"), sorted({p["t"] for p in TRACK}))))
 
 # ---------- last night
 games = []
@@ -147,7 +159,7 @@ def player(p):
     return {**p, "s": deep(s), "log": log, "e": deep(e), "_games": [x["gameId"] for x in raw_log]}
 
 
-players = pmap(player, FINS)
+players = pmap(player, TRACK)
 stand = {}
 for t in ST["standings"]:
     k = t["teamAbbrev"]["default"]
@@ -172,7 +184,7 @@ for gid in gids:
         s = (b.get("playerByGameStats") or {}).get(side) or {}
         for grp in ("forwards", "defense"):
             for p in s.get(grp, []):
-                if p["playerId"] in ids:
+                if p["playerId"] in track_ids:
                     L.append([gi[gid], p["playerId"], p.get("goals", 0), p.get("assists", 0), p.get("plusMinus", 0), p.get("sog", 0), p.get("hits", 0), p.get("blockedShots", 0),
                               p.get("giveaways", 0), p.get("takeaways", 0), p.get("pim", 0), p.get("powerPlayGoals", 0), p.get("shifts", 0),
                               round((p.get("faceoffWinningPctg") or 0) * 100), p.get("toi", "00:00")])
@@ -183,7 +195,7 @@ json.dump({"G": G, "L": L}, open("raw/gl.json", "w"), ensure_ascii=False)
 print("box scores", len(G), "lines", len(L))
 
 # ---------- MoneyPuck expected goals
-SK_IDS = {p["id"] for p in FINS if p["pos"] != "G"}; GK_IDS = {p["id"] for p in FINS if p["pos"] == "G"}
+SK_IDS = {p["id"] for p in TRACK if p["pos"] != "G"}; GK_IDS = {p["id"] for p in FINS if p["pos"] == "G"}
 
 
 def num(v):

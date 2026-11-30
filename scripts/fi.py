@@ -116,6 +116,8 @@ PAIRS = [
  ("<h2>Today's games with Finns</h2><span class=\"fn-note\" style=\"margin:0\">Start times: US Eastern and Finland</span>", '<h2>Tänään pelaavat suomalaiset</h2><span class="fn-note" style="margin:0">Alkamisajat: USA:n itärannikko ja Suomi</span>'),
  ('<h2>NHL leaders – top 5</h2><span class="fn-note" style="margin:0">All nationalities · Finns highlighted</span>', '<h2>NHL:n kärki – top 5</h2><span class="fn-note" style="margin:0">Kaikki kansallisuudet · suomalaiset korostettu</span>'),
  # JS strings
+ ("add('Country', r.country", "add('Maa', r.country"),
+ ("og3.label = 'NHL top scorers'", "og3.label = 'NHL:n pistekärki'"),
  ("F.span(r.g + 'G', 'skaters', 'g'", "F.span(r.g + 'M', 'skaters', 'g'"),
  ("F.span(r.a + 'A', 'skaters', 'a'", "F.span(r.a + 'S', 'skaters', 'a'"),
  ("dfmt: d3.utcFormat('%a %b %-d, %Y'), dshort: d3.utcFormat('%b %-d')", "dfmt: (d) => ['su','ma','ti','ke','to','pe','la'][d.getUTCDay()] + ' ' + d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(), dshort: (d) => d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.'"),

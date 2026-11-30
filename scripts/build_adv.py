@@ -12,7 +12,7 @@ for row in mp["adv"]:
     r["eligible"] = bool(r.pop("elig"))
     for k in ("xgf", "cf", "ozs"):
         if r[k] is not None: r[k] = round(r[k] * 100, 1)
-    adv.append({"player": p["n"], "team": p["t"], "pos": p["pos"], "group": "D" if p["pos"] == "D" else "F", **r})
+    adv.append({"player": p["n"], "team": p["t"], "pos": p["pos"], "group": "D" if p["pos"] == "D" else "F", "fin": p.get("fin", True), **r})
 S0 = mp["season"]
 lab = {y: f"{y}-{str(y + 1)[2:]}" for y in (S0 - 2, S0 - 1, S0)}
 trend = [{"player": P[i]["n"], "season": lab[y], "gp": gp, "offence_p": o, "defence_p": de, "finishing_p": f, "overall_p": ov}

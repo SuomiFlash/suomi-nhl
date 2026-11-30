@@ -50,7 +50,7 @@ for g in d["games"]:
             r.update({"line": f'{l["g"]}G {l["a"]}A, {l["s"]} SOG', "g": l["g"], "a": l["a"], "p": l["p"], "sog": l["s"],
                       "pm": l["pm"], "hits": l["h"], "blocks": l["b"], "sa": None, "sv": None, "ga": None, "svp": None})
         night_rows.append(r)
-    fin_ids = set(P)
+    fin_ids = {i for i, p in P.items() if p.get("fin", True)}
     for x in g["goals"]:
         ast_fin = [a for a in x["ast"] if a["id"] in fin_ids]
         if x["sid"] in fin_ids or ast_fin:
@@ -65,7 +65,8 @@ sk, gk, slog, glog, shots = [], [], [], [], []
 for p in d["players"]:
     s, e = p["s"], p["e"]
     base = {"player": p["n"], "player_id": p["id"], "team": p["t"], "pos": p["pos"], "group": POS[p["pos"]],
-            "num": p["num"], "age": age(p["dob"]), "birthplace": p["city"], "height_cm": p["h"], "weight_kg": p["w"]}
+            "num": p["num"], "age": age(p["dob"]), "birthplace": p["city"], "height_cm": p["h"], "weight_kg": p["w"],
+            "fin": p.get("fin", True), "country": p.get("country", "FIN")}
     if p["pos"] == "G":
         if not s: continue
         last5 = [x for x in p["log"][:5]]
@@ -108,11 +109,11 @@ for p in d["players"]:
         for area, n in zip(d["areas"], e["shotMap"]):
             shots.append({"player": p["n"], "area": area, "shots": n})
 
-teams = {p["t"] for p in d["players"]}
+teams = {p["t"] for p in d["players"] if p.get("fin", True)}
 stand = sorted(({"team": k, "name": v["name"], "gp": v["gp"], "w": v["w"], "l": v["l"], "otl": v["otl"], "pts": v["pts"],
                  "pts_pct": round(v["pts"] / (2 * v["gp"]), 3), "division": v["div"], "div_rank": v["divRank"],
                  "l10": v["l10"], "streak": v["streak"],
-                 "finns": ", ".join(sorted(p["n"].split(" ", 1)[1] for p in d["players"] if p["t"] == k))}
+                 "finns": ", ".join(sorted(p["n"].split(" ", 1)[1] for p in d["players"] if p["t"] == k and p.get("fin", True)))}
                 for k, v in d["stand"].items() if k in teams), key=lambda r: -r["pts_pct"])
 
 SRC_NOTE = {"label": "Source", "value": f"NHL public API (api-web.nhle.com): score/{night}, gamecenter boxscore+landing, "
