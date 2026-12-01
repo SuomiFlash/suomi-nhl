@@ -2,8 +2,11 @@ name: Update dashboard
 
 on:
   schedule:
-    - cron: "30 7 * * *"   # 07:30 UTC = 9:30 in Finland (winter) – after the night's games
-    - cron: "30 12 * * *"  # 12:30 UTC – second run picks up MoneyPuck's daily refresh
+    # NHL game hours (17–07 UTC = 19–09 in Finland): every 20 minutes, for live scores and fresh results
+    - cron: "7,27,47 17-23 * * *"
+    - cron: "7,27,47 0-7 * * *"
+    # rest of the day: once an hour
+    - cron: "37 8-16 * * *"
   workflow_dispatch:        # lets you run it by hand from the Actions tab
 
 permissions:
@@ -18,6 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,6 +39,7 @@ jobs:
           python scripts/build_gl.py
           python scripts/build_adv.py
           python scripts/build_news.py
+          python scripts/build_extra.py
           python scripts/make_site.py
       - uses: actions/cache/save@v4
         if: always()
@@ -54,3 +59,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
