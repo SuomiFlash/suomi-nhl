@@ -30,7 +30,7 @@ games, night_rows, goal_rows = [], [], []
 for g in d["games"]:
     fins = sorted({P[l["id"]]["n"] for l in g["lines"] if not (l.get("G") and l["toi"] == "00:00")})
     winner = g["home"] if g["hs"] > g["as"] else g["away"]
-    games.append({"date": night, "game": f'{g["away"]} @ {g["home"]}', "away": g["away"], "home": g["home"],
+    games.append({"gid": g.get("id"), "date": night, "game": f'{g["away"]} @ {g["home"]}', "away": g["away"], "home": g["home"],
                   "away_score": g["as"], "home_score": g["hs"], "away_sog": g["asog"], "home_sog": g["hsog"],
                   "ending": {"REG": "Final", "OT": "Final/OT", "SO": "Final/SO"}.get(g["end"], g["end"]),
                   "winner": winner, "venue": g["venue"], "finns": ", ".join(fins) or "—",

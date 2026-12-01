@@ -41,11 +41,14 @@ dash.draw('todaylist', (el) => {
     const fmt = (tz) => t.toLocaleDateString(loc || 'en-US', { weekday: 'short', timeZone: tz }) + ' ' + t.toLocaleTimeString(loc || 'en-US', { hour: '2-digit', minute: '2-digit', timeZone: tz, hour12: !loc });
     const when = t ? fmt('America/New_York') + ' ' + tr('et', 'ET') + '  ·  ' + fmt('Europe/Helsinki') + ' ' + tr('fit', 'Finland') : '';
     const live = r.state === 'LIVE' || r.state === 'CRIT', done = r.state === 'OFF' || r.state === 'FINAL';
-    c.append(mk('div', 'td-when', live ? tr('live', 'LIVE') : done ? tr('final', 'Final') : when));
+    const pl = r.intermission ? tr('int', 'Intermission') : (r.ptype === 'OT' ? 'OT' : r.ptype === 'SO' ? tr('so', 'SO') : r.per ? r.per + '.' : '') + (r.clock ? ' ' + r.clock : '');
+    c.append(mk('div', 'td-when' + (live ? ' live' : ''), live ? tr('live', 'LIVE') + (pl.trim() ? ' · ' + pl : '') : done ? tr('final', 'Final') + (r.ptype === 'OT' ? ' (' + tr('ot', 'OT') + ')' : r.ptype === 'SO' ? ' (' + tr('so', 'SO') + ')' : '') : when));
+    if ((live || done) && r.gid && window.openGame) { c.classList.add('click'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.onclick = () => window.openGame(r.gid); c.onkeydown = (e) => { if (e.key === 'Enter') window.openGame(r.gid); }; }
     for (const side of ['away', 'home']) { const row = mk('div', 'td-row'); row.append(mk('b', null, r[side]));
       if ((live || done) && r[side === 'away' ? 'as' : 'hs'] != null) row.append(mk('span', 'td-score', String(r[side === 'away' ? 'as' : 'hs'])));
       c.append(row); const f = r['finns_' + side]; if (f) c.append(mk('div', 'td-fin', f)); }
     if (r.venue) c.append(mk('div', 'nw-meta', r.venue));
+    if ((live || done) && r.gid) c.append(mk('div', 'td-more', tr('sheet', 'Goals & stats →')));
     return c; }));
 });
 

@@ -80,6 +80,46 @@ track_ids = {p["id"] for p in TRACK}
 print("extra top scorers", len(EXTRA))
 club = dict(zip(sorted({p["t"] for p in TRACK}), pmap(lambda t: get(f"{API}/v1/club-stats/{t}/now"), sorted({p["t"] for p in TRACK}))))
 
+# ---------- full game sheet (score by period, team stats, every goal with assists, stars, player points, goalies)
+PER = lambda d: {"OT": "OT", "SO": "SO"}.get(d.get("periodType"), str(d.get("number")))
+nm = lambda o: (o or {}).get("default") if isinstance(o, dict) else o
+def detail(g, ld=None, bs=None):
+    gid = g["id"]
+    ld = ld or get(f"{API}/v1/gamecenter/{gid}/landing") or {}
+    bs = bs or get(f"{API}/v1/gamecenter/{gid}/boxscore") or {}
+    rr = get(f"{API}/v1/gamecenter/{gid}/right-rail") or {}
+    lsc = rr.get("linescore") or {}; sbp = {PER(x["periodDescriptor"]): x for x in rr.get("shotsByPeriod") or []}
+    periods = [{"p": PER(x["periodDescriptor"]), "a": x.get("away"), "h": x.get("home"),
+                "sa": (sbp.get(PER(x["periodDescriptor"])) or {}).get("away"), "sh": (sbp.get(PER(x["periodDescriptor"])) or {}).get("home")} for x in lsc.get("byPeriod") or []]
+    stats = [{"k": x["category"], "a": R(x.get("awayValue")), "h": R(x.get("homeValue"))} for x in rr.get("teamGameStats") or []]
+    goals = []
+    for per in (ld.get("summary") or {}).get("scoring", []):
+        for x in per.get("goals", []):
+            goals.append({"per": PER(per["periodDescriptor"]), "t": x.get("timeInPeriod"), "team": nm(x.get("teamAbbrev")), "n": nm(x.get("name")), "id": x.get("playerId"),
+                          "td": x.get("goalsToDate"), "str": (x.get("strength") or "").upper(), "shot": x.get("shotType") or "", "en": 1 if x.get("goalModifier") == "empty-net" else 0,
+                          "ast": [{"n": nm(a.get("name")), "id": a.get("playerId"), "td": a.get("assistsToDate")} for a in x.get("assists", [])],
+                          "score": f"{x.get('awayScore')}-{x.get('homeScore')}"})
+    stars = [{"star": s["star"], "id": s.get("playerId"), "n": nm(s.get("name")), "team": s.get("teamAbbrev"), "pos": s.get("position")} for s in (ld.get("summary") or {}).get("threeStars", [])]
+    pl, gk = [], []
+    for side, ab in (("awayTeam", g["awayTeam"]["abbrev"]), ("homeTeam", g["homeTeam"]["abbrev"])):
+        s = (bs.get("playerByGameStats") or {}).get(side) or {}
+        for grp in ("forwards", "defense"):
+            for l in s.get(grp, []):
+                if l.get("points") or l["playerId"] in track_ids:
+                    pl.append({"team": ab, "id": l["playerId"], "n": nm(l.get("name")), "pos": l.get("position"), "g": l.get("goals", 0), "a": l.get("assists", 0), "p": l.get("points", 0),
+                               "pm": l.get("plusMinus", 0), "s": l.get("sog", 0), "toi": l.get("toi"), "fin": 1 if l["playerId"] in ids else 0})
+        for l in s.get("goalies", []):
+            if l.get("toi") in (None, "00:00"): continue
+            gk.append({"team": ab, "id": l["playerId"], "n": nm(l.get("name")), "sv": l.get("saves", 0), "sa": l.get("shotsAgainst", 0), "ga": l.get("goalsAgainst", 0),
+                       "svp": R(l.get("savePctg")), "toi": l.get("toi"), "dec": l.get("decision") or "", "fin": 1 if l["playerId"] in ids else 0})
+    pl.sort(key=lambda r: (-r["p"], -r["g"], r["n"] or ""))
+    pd_ = g.get("periodDescriptor") or {}
+    return {"gid": gid, "date": g.get("gameDate"), "state": g.get("gameState"), "away": g["awayTeam"]["abbrev"], "home": g["homeTeam"]["abbrev"],
+            "as": g["awayTeam"].get("score", 0), "hs": g["homeTeam"].get("score", 0), "end": pd_.get("periodType", "REG"), "per": pd_.get("number"),
+            "clock": (g.get("clock") or {}).get("timeRemaining"), "intermission": (g.get("clock") or {}).get("inIntermission"),
+            "venue": nm(g.get("venue")), "periods": periods, "stats": stats, "goals": goals, "stars": stars, "players": pl, "goalies": gk}
+DETAIL = []
+
 # ---------- last night
 games = []
 sc = get(f"{API}/v1/score/{night}") or {}
@@ -106,6 +146,7 @@ for g in [g for g in sc.get("games", []) if g.get("gameState") in ("OFF", "FINAL
                           "ast": [{"id": a.get("playerId"), "n": (a.get("name") or {}).get("default")} for a in x.get("assists", [])],
                           "score": f"{x.get('awayScore')}-{x.get('homeScore')}"})
     stars = [{"star": s["star"], "id": s["playerId"], "n": (s.get("name") or {}).get("default"), "team": s.get("teamAbbrev")} for s in (ld.get("summary") or {}).get("threeStars", [])]
+    DETAIL.append(detail(g, ld, bs))
     games.append({"id": g["id"], "away": g["awayTeam"]["abbrev"], "home": g["homeTeam"]["abbrev"], "as": g["awayTeam"].get("score", 0), "hs": g["homeTeam"].get("score", 0),
                   "asog": g["awayTeam"].get("sog"), "hsog": g["homeTeam"].get("sog"), "end": (g.get("periodDescriptor") or {}).get("periodType", "REG"),
                   "venue": (g.get("venue") or {}).get("default"), "lines": lines, "goals": goals, "stars": stars})
@@ -172,7 +213,17 @@ json.dump({"gen": gen, "date": night, "areas": AREAS, "games": games, "players":
 
 # ---------- box scores of each Finn's last 10 games
 gids = sorted({gid for p in players for gid in p["_games"]})
-boxes = dict(zip(gids, pmap(lambda gid: get(f"{API}/v1/gamecenter/{gid}/boxscore"), gids)))
+def boxget(gid):
+    # finished games never change, so keep their box scores in state/ between runs
+    import gzip
+    os.makedirs("state/box", exist_ok=True); fn = f"state/box/{gid}.json.gz"
+    if os.path.exists(fn):
+        try: return json.load(gzip.open(fn, "rt", encoding="utf-8"))
+        except Exception: pass  # noqa: BLE001
+    b = get(f"{API}/v1/gamecenter/{gid}/boxscore")
+    if b and b.get("gameState") in ("OFF", "FINAL"): json.dump(b, gzip.open(fn, "wt", encoding="utf-8"))
+    return b
+boxes = dict(zip(gids, pmap(boxget, gids)))
 G, L, gi = [], [], {}
 for gid in gids:
     b = boxes[gid]
@@ -204,7 +255,15 @@ def num(v):
 
 
 def mpcsv(kind, yr):
-    t = get(f"https://moneypuck.com/moneypuck/playerData/seasonSummary/{yr}/regular/{kind}.csv", as_text=True)
+    # cached in state/ between runs: past seasons forever, the current season for 4 hours (MoneyPuck refreshes daily)
+    import gzip
+    os.makedirs("state/mpc", exist_ok=True); fn = f"state/mpc/{kind}_{yr}.csv.gz"; t = None
+    if os.path.exists(fn) and (yr < season_start or time.time() - os.path.getmtime(fn) < 4 * 3600):
+        t = gzip.open(fn, "rt", encoding="utf-8").read()
+    if not t:
+        t = get(f"https://moneypuck.com/moneypuck/playerData/seasonSummary/{yr}/regular/{kind}.csv", as_text=True)
+        if t: gzip.open(fn, "wt", encoding="utf-8").write(t)
+        elif os.path.exists(fn): t = gzip.open(fn, "rt", encoding="utf-8").read()
     return [{k: num(v) for k, v in r.items()} for r in csv.DictReader(io.StringIO(t))] if t else []
 
 
@@ -376,7 +435,10 @@ for g in tsc.get("games", []):
     fa = [p for p in FINS if p["t"] == a]; fh = [p for p in FINS if p["t"] == h]
     if not fa and not fh: continue
     lab = lambda ps: ", ".join(p["n"] + (" (" + hurt[p["n"]] + ")" if p["n"] in hurt else "") for p in ps)
-    upcoming.append({"kind": "today", "date": today_et, "start": g.get("startTimeUTC"), "away": a, "home": h, "state": g.get("gameState"),
+    if g.get("gameState") in ("LIVE", "CRIT", "OFF", "FINAL"): DETAIL.append(detail(g))
+    pd_ = g.get("periodDescriptor") or {}
+    upcoming.append({"kind": "today", "gid": g["id"], "per": pd_.get("number"), "ptype": pd_.get("periodType"), "clock": (g.get("clock") or {}).get("timeRemaining"),
+                     "intermission": (g.get("clock") or {}).get("inIntermission"), "date": today_et, "start": g.get("startTimeUTC"), "away": a, "home": h, "state": g.get("gameState"),
                      "venue": (g.get("venue") or {}).get("default"), "finns_away": lab(fa), "finns_home": lab(fh),
                      "as": g["awayTeam"].get("score"), "hs": g["homeTeam"].get("score")})
 upcoming.sort(key=lambda r: r["start"] or "")
@@ -399,3 +461,15 @@ for r in leaders:
 print("leaders", len(leaders))
 json.dump({"injuries": injuries, "moves": moves, "news": news, "today": upcoming, "leaders": leaders}, open("raw/news.json", "w"), ensure_ascii=False)
 print("news", len(news), "rumours", sum(1 for n in news if n["tag"] == "rumor"))
+
+# ---------- full league standings + game sheets
+fin_by_team = {}
+for p in FINS: fin_by_team.setdefault(p["t"], []).append(p["n"])
+league = [{"team": t["teamAbbrev"]["default"], "name": nm(t.get("teamName")), "conf": t.get("conferenceName"), "div": t.get("divisionName"),
+           "div_rank": t.get("divisionSequence"), "conf_rank": t.get("conferenceSequence"), "league_rank": t.get("leagueSequence"), "wc": t.get("wildcardSequence"),
+           "gp": t.get("gamesPlayed"), "w": t.get("wins"), "l": t.get("losses"), "otl": t.get("otLosses"), "pts": t.get("points"), "pct": R(t.get("pointPctg")),
+           "rw": t.get("regulationWins"), "row": t.get("regulationPlusOtWins"), "gf": t.get("goalFor"), "ga": t.get("goalAgainst"), "diff": t.get("goalDifferential"),
+           "l10": f"{t.get('l10Wins')}-{t.get('l10Losses')}-{t.get('l10OtLosses')}", "streak": f"{t.get('streakCode') or ''}{t.get('streakCount') or ''}",
+           "finns": ", ".join(fin_by_team.get(t["teamAbbrev"]["default"], []))} for t in ST["standings"]]
+json.dump({"detail": DETAIL, "league": league}, open("raw/extra.json", "w"), ensure_ascii=False)
+print("game sheets", len(DETAIL), "standings", len(league))
