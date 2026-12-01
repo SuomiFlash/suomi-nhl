@@ -398,11 +398,31 @@ RUMOR = re.compile(r"rumou?r|trade (talk|bait|target|candidate|interest|market|r
 TRADE = re.compile(r"\btraded?\b|\bacquires?\b|\bsigns?\b|\bsigned\b|extension|waivers|recalled|assigned|placed on|loukkaant|kaupattiin|sopimus|siirtyy|waiver", re.I)
 names = sorted({p["n"].split(" ", 1)[1] for p in FINS})
 q_names = "(" + " OR ".join(f'"{n}"' for n in names) + ")"
-feeds = [("en", f"NHL {q_names} when:4d", "hl=en-US&gl=US&ceid=US:en"),
+# skate gear: blade profile / sharpening articles that name a Finnish player (rare, so look back 90 days)
+GEAR = re.compile(r"skate profil|blade profil|profiling|prosharp|radius of (hollow|contour)|\bhollow\b|sharpen|skate blade|blade holder|runners?\b|steel\b|\brocker\b|luistin|terä|teroit|profiil", re.I)
+extra_names = sorted({p["n"].split(" ", 1)[1] for p in EXTRA})
+q_extra = "(" + " OR ".join(f'"{n}"' for n in extra_names) + ")"
+last_all = {k: list(v) for k, v in last.items()}
+for p in EXTRA: last_all.setdefault(fold(p["n"].split(" ", 1)[1]), []).append(p)
+TECH = re.compile(r"blade|steel|runner|profil|sharpen|holder|skate|luistin|terä|teroit", re.I)
+NOTHOCKEY = re.compile(r"figure skat|skateboard|roller|inline|speed skat|taitoluistel|pikaluistel|rullaluistel|ski\b|hiihto|knife|veitsi|lawn|mower|razor|wiper|fan blade|turbine", re.I)
+gear_q_en = '("skate profile" OR "blade profile" OR "skate blade" OR "skate blades" OR ProSharp OR "radius of hollow" OR "skate sharpening" OR "sharpens his skates" OR "blade profiling")'
+gear_q_fi = '("luistimen terä" OR "luistimen terät" OR "luistinten teroitus" OR "terän profiili" OR teroitus OR ProSharp OR luistinprofiili)'
+feeds = [("en", f"{q_names} {gear_q_en} when:90d", "hl=en-US&gl=US&ceid=US:en", "gear"),
+         ("en", f"NHL {q_names} {gear_q_en} when:90d", "hl=en-CA&gl=CA&ceid=CA:en", "gear"),
+         ("fi", f"{q_names} {gear_q_fi} when:90d", "hl=fi&gl=FI&ceid=FI:fi", "gear"),
+         # the NHL top scorers who also have player cards (McDavid, MacKinnon, ...)
+         *([("en", f"{q_extra} {gear_q_en} when:90d", "hl=en-US&gl=US&ceid=US:en", "gear")] if EXTRA else []),
+         # new skate / blade technology and profiles, no player needed (last 60 days)
+         ("en", 'hockey ("skate blade" OR "skate blades" OR "blade profile" OR "skate profiling" OR "skate sharpening" OR "skate sharpener" OR ProSharp OR "Elite Blade" OR "Step Steel" OR "blade holder" OR "new skate") when:60d', "hl=en-US&gl=US&ceid=US:en", "tech"),
+         ("en", 'NHL (skates OR blades OR steel) (new OR innovation OR technology OR launch OR unveils OR introduces) when:60d', "hl=en-CA&gl=CA&ceid=CA:en", "tech"),
+         ("fi", '(luistin OR luistimet OR luistinterä OR luistinterät OR teroitus OR teräprofiili OR ProSharp) (jääkiekko OR kiekko OR NHL) when:60d', "hl=fi&gl=FI&ceid=FI:fi", "tech"),
+         ("en", f"NHL {q_names} when:4d", "hl=en-US&gl=US&ceid=US:en"),
          ("en", f"NHL (trade OR rumor OR rumors OR insider) {q_names} when:7d", "hl=en-US&gl=US&ceid=US:en"),
          ("fi", f"NHL {q_names} when:4d", "hl=fi&gl=FI&ceid=FI:fi")]
 seen, news = set(), []
-for lang, q, loc in feeds:
+for lang, q, loc, *kind in feeds:
+    tech_feed = kind == ["tech"]; gear_feed = bool(kind) and not tech_feed
     xml = get(f"https://news.google.com/rss/search?q={quote(q)}&{loc}", as_text=True)
     if not xml: continue
     try: root = ET.fromstring(xml)
@@ -414,17 +434,20 @@ for lang, q, loc in feeds:
         key = fold(title)[:80]
         if not title or key in seen or not link.startswith("https://"): continue
         tf = fold(title)
-        who = [p for ln, ps in last.items() if re.search(r"\b" + re.escape(ln) + r"\b", tf) for p in ps]
-        if not who: continue
+        who = [p for ln, ps in (last_all if (gear_feed or tech_feed) else last).items() if re.search(r"\b" + re.escape(ln) + r"\b", tf) for p in ps]
+        if tech_feed and not who:
+            if not TECH.search(title) or NOTHOCKEY.search(title): continue
+        elif not who: continue
         try: dt = parsedate_to_datetime(it.findtext("pubDate"))
         except Exception: continue  # noqa: BLE001
-        if (now - dt).days > 7: continue
+        if (now - dt).days > (90 if gear_feed else 60 if tech_feed else 7): continue
         seen.add(key)
-        news.append({"kind": "news", "player": ", ".join(sorted({p["n"] for p in who}))[:80], "team": who[0]["t"], "date": dt.strftime("%Y-%m-%dT%H:%MZ"),
+        news.append({"kind": "news", "player": ", ".join(sorted({p["n"] for p in who}))[:80], "team": who[0]["t"] if who else "", "date": dt.strftime("%Y-%m-%dT%H:%MZ"),
                      "title": title[:220], "source": source[:60], "url": link, "lang": lang,
-                     "tag": "rumor" if RUMOR.search(title) else ("move" if TRADE.search(title) else "news")})
+                     "tag": "tech" if (tech_feed and not who) else "gear" if (gear_feed or tech_feed or GEAR.search(title)) else "rumor" if RUMOR.search(title) else ("move" if TRADE.search(title) else "news")})
 news.sort(key=lambda r: r["date"], reverse=True)
-news = news[:40]
+news = [n for n in news if n["tag"] not in ("gear", "tech")][:40] + [n for n in news if n["tag"] == "gear"][:12] + [n for n in news if n["tag"] == "tech"][:15]
+print("skate/blade articles", sum(1 for n in news if n["tag"] == "gear"), "skate innovations", sum(1 for n in news if n["tag"] == "tech"))
 # today's games involving Finns (the evening after "last night", US Eastern date)
 today_et = (datetime.fromisoformat(night) + timedelta(days=1)).strftime("%Y-%m-%d")
 tsc = get(f"{API}/v1/score/{today_et}") or {}

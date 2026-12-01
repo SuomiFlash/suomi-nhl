@@ -22,12 +22,13 @@ dash.draw('movelist', (el) => {
     c.append(top, mk('div', 'nw-meta', txt + ' · ' + NW.dshort(new Date(r.date + 'T00:00:00Z')))); return c; }));
 });
 dash.draw('newslist', (el) => {
-  let rows = dash.data('news').data.filter((r) => r.kind === 'news');
-  if (NW.newsTab !== 'all') rows = rows.filter((r) => r.tag === NW.newsTab || (NW.newsTab === 'fi' && r.lang === 'fi'));
+  let rows = dash.data('news').data.filter((r) => r.kind === 'news' && (r.tag !== 'tech' || NW.newsTab === 'gear'));
+  if (NW.newsTab !== 'all') rows = rows.filter((r) => r.tag === NW.newsTab || (NW.newsTab === 'gear' && r.tag === 'tech') || (NW.newsTab === 'fi' && r.lang === 'fi'));
+  if (NW.newsTab === 'gear') rows.sort((a, b) => (a.tag === 'gear' ? 0 : 1) - (b.tag === 'gear' ? 0 : 1) || b.date.localeCompare(a.date));
   if (NW.newsTab === 'fi') rows = dash.data('news').data.filter((r) => r.kind === 'news' && r.lang === 'fi');
-  if (!rows.length) { el.replaceChildren(mk('p', 'fn-note', tr('nonews', 'Nothing in this category in the last few days.'))); return; }
+  if (!rows.length) { el.replaceChildren(mk('p', 'fn-note', NW.newsTab === 'gear' ? tr('nogear', 'No articles about skates or blades right now: player stories (Finns and NHL top scorers, last 90 days) are rare, and new skate and blade tech is shown from the last 60 days.') : tr('nonews', 'Nothing in this category in the last few days.'))); return; }
   el.replaceChildren(...rows.slice(0, 18).map((r) => { const a = mk('a', 'nw-item'); if (/^https:\/\//.test(r.url)) { a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; }
-    const top = mk('div', 'nw-top'); if (r.tag !== 'news') top.append(mk('span', 'nw-chip ' + (r.tag === 'rumor' ? 'rm' : 'tr'), r.tag === 'rumor' ? tr('rumor', 'Rumour') : tr('movetag', 'Transaction')));
+    const top = mk('div', 'nw-top'); if (r.tag !== 'news') top.append(mk('span', 'nw-chip ' + (r.tag === 'rumor' ? 'rm' : r.tag === 'gear' ? 'gr' : r.tag === 'tech' ? 'tc' : 'tr'), r.tag === 'rumor' ? tr('rumor', 'Rumour') : r.tag === 'gear' ? tr('gear', 'Skates') : r.tag === 'tech' ? tr('tech', 'New tech') : tr('movetag', 'Transaction')));
     top.append(mk('span', 'nw-meta', r.source + ' · ' + ago(r.date)));
     a.append(top, mk('div', 'nw-title', r.title), mk('div', 'nw-who', r.player)); return a; }));
 });
