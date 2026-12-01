@@ -406,7 +406,7 @@ last_all = {k: list(v) for k, v in last.items()}
 for p in EXTRA: last_all.setdefault(fold(p["n"].split(" ", 1)[1]), []).append(p)
 # headline must really be about blades / profiles / sharpening ("skates in practice" or "hangs up his skates" don't count)
 TECH = re.compile(r"skate profil|blade profil|profiling|prosharp|radius of (hollow|contour)|sharpen|skate.blades?|\bblades?\b|\bsteel\b|\brunners\b|blade holder|\bholders?\b|luistinter|luistimen ter|\bter(ä|ät|än|iä|illä|ien|äprofiil\w*)\b|teroit|luistinprofiil", re.I)
-NOTGEAR = re.compile(r"saskatoon blades|coventry blades|viils|kaula|neck|laceration|slash|cut by|injur|loukkaant|sairaala|hospital", re.I)
+NOTGEAR = re.compile(r"saskatoon blades|coventry blades|chicago steel|steel queens|steelers|steelheads|reading royals|viils|kaula|neck|laceration|slash|cut by|injur|loukkaant|sairaala|hospital", re.I)
 NOTHOCKEY = re.compile(r"figure skat|skateboard|roller|inline|speed skat|taitoluistel|pikaluistel|rullaluistel|ski\b|hiihto|knife|veitsi|lawn|mower|razor|wiper|fan blade|turbine", re.I)
 gear_q_en = '("skate profile" OR "blade profile" OR "skate blade" OR "skate blades" OR ProSharp OR "radius of hollow" OR "skate sharpening" OR "sharpens his skates" OR "blade profiling")'
 gear_q_fi = '("luistimen terä" OR "luistimen terät" OR "luistinten teroitus" OR "terän profiili" OR teroitus OR ProSharp OR luistinprofiili)'
