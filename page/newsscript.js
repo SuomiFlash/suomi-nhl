@@ -26,6 +26,22 @@ dash.draw('newslist', (el) => {
   if (NW.newsTab !== 'all') rows = rows.filter((r) => r.tag === NW.newsTab || (NW.newsTab === 'gear' && r.tag === 'tech') || (NW.newsTab === 'fi' && r.lang === 'fi'));
   if (NW.newsTab === 'gear') rows.sort((a, b) => (a.tag === 'gear' ? 0 : 1) - (b.tag === 'gear' ? 0 : 1) || b.date.localeCompare(a.date));
   if (NW.newsTab === 'fi') rows = dash.data('news').data.filter((r) => r.kind === 'news' && r.lang === 'fi');
+  if (NW.newsTab === 'move') {
+    // every NHL trade and waiver claim (ESPN), Finns highlighted, then transaction headlines about Finns
+    const T = dash.data('news').data.filter((r) => r.kind === 'trade' && (!NW.finOnly || r.fin)).sort((a, b) => b.date.localeCompare(a.date));
+    const head = mk('div', 'tx-head'); head.append(mk('h3', 'tx-h', tr('txh', 'NHL trades and waiver claims — last 60 days')));
+    const fb = mk('button', 'tx-tog' + (NW.finOnly ? ' on' : ''), tr('txfin', 'Only Finns')); fb.onclick = () => { NW.finOnly = !NW.finOnly; dash.draw('newslist'); }; head.append(fb);
+    const list = T.length ? T.slice(0, 60).map((r) => { const c = mk('div', 'tx-item' + (r.fin ? ' fin' : ''));
+      const top = mk('div', 'nw-top'); top.append(mk('span', 'nw-chip ' + (r.claim ? 'mv' : 'tr'), r.claim ? tr('claim', 'Waiver claim') : tr('tradetag', 'Trade')), mk('b', 'tx-team', r.team), mk('span', 'nw-meta', NW.dshort(new Date(r.date + 'T12:00:00Z'))));
+      c.append(top, mk('div', 'tx-txt', r.title)); if (r.player) c.append(mk('div', 'nw-who', '🇫🇮 ' + r.player)); return c; }) : [mk('p', 'fn-note', tr('notx', 'No trades in the last 60 days.'))];
+    const out = [head, ...list];
+    if (rows.length) out.push(mk('h3', 'tx-h tx-h2', tr('txnews', 'Transaction headlines about Finns')));
+    out.push(...rows.slice(0, 12).map((r) => { const a = mk('a', 'nw-item'); if (/^https:\/\//.test(r.url)) { a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; }
+      const top = mk('div', 'nw-top'); top.append(mk('span', 'nw-chip tr', tr('movetag', 'Transaction')), mk('span', 'nw-meta', r.source + ' · ' + ago(r.date)));
+      a.append(top, mk('div', 'nw-title', r.title), mk('div', 'nw-who', r.player)); return a; }));
+    out.push(mk('p', 'fn-note', tr('txsrc', 'Trades: ESPN transactions feed. Each trade is listed once, from one team\'s side.')));
+    el.replaceChildren(...out); return;
+  }
   if (!rows.length) { el.replaceChildren(mk('p', 'fn-note', NW.newsTab === 'gear' ? tr('nogear', 'No articles about skates or blades right now: player stories (Finns and NHL top scorers, last 90 days) are rare, and new skate and blade tech is shown from the last 60 days.') : tr('nonews', 'Nothing in this category in the last few days.'))); return; }
   el.replaceChildren(...rows.slice(0, 18).map((r) => { const a = mk('a', 'nw-item'); if (/^https:\/\//.test(r.url)) { a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; }
     const top = mk('div', 'nw-top'); if (r.tag !== 'news') top.append(mk('span', 'nw-chip ' + (r.tag === 'rumor' ? 'rm' : r.tag === 'gear' ? 'gr' : r.tag === 'tech' ? 'tc' : 'tr'), r.tag === 'rumor' ? tr('rumor', 'Rumour') : r.tag === 'gear' ? tr('gear', 'Skates') : r.tag === 'tech' ? tr('tech', 'New tech') : tr('movetag', 'Transaction')));

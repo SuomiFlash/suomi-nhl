@@ -483,7 +483,32 @@ for r in leaders:
     if r["cat"] == "savePctg" and r["value"] is not None: r["value"] = round(r["value"], 3)
     if r["cat"] == "goalsAgainstAverage" and r["value"] is not None: r["value"] = round(r["value"], 2)
 print("leaders", len(leaders))
-json.dump({"injuries": injuries, "moves": moves, "news": news, "today": upcoming, "leaders": leaders}, open("raw/news.json", "w"), ensure_ascii=False)
+# every NHL trade and waiver claim in the last 60 days (ESPN public transactions feed)
+TRX = re.compile(r"\b(acquired|acquire|traded|in exchange|trade with|claimed)\b", re.I)
+NAME = re.compile(r"\b(?:C|D|F|G|LW|RW|W|Fs|Ds|Gs)\s+([A-ZÀ-Þ][\w'’.-]+(?:\s+[A-ZÀ-Þ][\w'’.-]+){1,2})")
+fin_full = {fold(p["n"]): p for p in FINS}
+trades, sigs, since = [], set(), (now - timedelta(days=60)).strftime("%Y-%m-%d")
+for page in range(1, 6):
+    tj = get(f"https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/transactions?limit=200&page={page}") or {}
+    txs = tj.get("transactions") or []
+    for t in txs:
+        d = (t.get("date") or "")[:10]
+        if d < since: continue
+        sent = [x.strip() for x in re.split(r"(?<=[a-z0-9)])\.\s+(?=[A-Z])", t.get("description") or "") if TRX.search(x)]
+        if not sent: continue
+        txt = ". ".join(x.rstrip(".") for x in sent) + "."
+        names = sorted({m.group(1).rstrip(".,") for m in NAME.finditer(txt)})
+        sig = (d, tuple(names) or txt)
+        if sig in sigs: continue
+        sigs.add(sig)
+        f = [fin_full[fold(n)]["n"] for n in names if fold(n) in fin_full]
+        trades.append({"kind": "trade", "date": d, "team": ((t.get("team") or {}).get("abbreviation") or ""), "title": txt[:400],
+                       "claim": 1 if re.search(r"\bclaimed\b", txt, re.I) and not re.search(r"acquired|traded|exchange", txt, re.I) else 0,
+                       "fin": 1 if f else 0, "player": ", ".join(f)})
+    if not txs or min((t.get("date") or "")[:10] for t in txs) < since: break
+trades.sort(key=lambda r: r["date"], reverse=True)
+print("NHL trades / claims (60 d)", len(trades), "with Finns", sum(r["fin"] for r in trades))
+json.dump({"injuries": injuries, "moves": moves, "news": news, "today": upcoming, "leaders": leaders, "trades": trades}, open("raw/news.json", "w"), ensure_ascii=False)
 print("news", len(news), "rumours", sum(1 for n in news if n["tag"] == "rumor"))
 
 # ---------- full league standings + game sheets
