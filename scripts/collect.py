@@ -404,7 +404,9 @@ extra_names = sorted({p["n"].split(" ", 1)[1] for p in EXTRA})
 q_extra = "(" + " OR ".join(f'"{n}"' for n in extra_names) + ")"
 last_all = {k: list(v) for k, v in last.items()}
 for p in EXTRA: last_all.setdefault(fold(p["n"].split(" ", 1)[1]), []).append(p)
-TECH = re.compile(r"blade|steel|runner|profil|sharpen|holder|skate|luistin|terä|teroit", re.I)
+# headline must really be about blades / profiles / sharpening ("skates in practice" or "hangs up his skates" don't count)
+TECH = re.compile(r"skate profil|blade profil|profiling|prosharp|radius of (hollow|contour)|sharpen|skate.blades?|\bblades?\b|\bsteel\b|\brunners\b|blade holder|\bholders?\b|luistinter|luistimen ter|\bter(ä|ät|än|iä|illä|ien|äprofiil\w*)\b|teroit|luistinprofiil", re.I)
+NOTGEAR = re.compile(r"saskatoon blades|coventry blades|viils|kaula|neck|laceration|slash|cut by|injur|loukkaant|sairaala|hospital", re.I)
 NOTHOCKEY = re.compile(r"figure skat|skateboard|roller|inline|speed skat|taitoluistel|pikaluistel|rullaluistel|ski\b|hiihto|knife|veitsi|lawn|mower|razor|wiper|fan blade|turbine", re.I)
 gear_q_en = '("skate profile" OR "blade profile" OR "skate blade" OR "skate blades" OR ProSharp OR "radius of hollow" OR "skate sharpening" OR "sharpens his skates" OR "blade profiling")'
 gear_q_fi = '("luistimen terä" OR "luistimen terät" OR "luistinten teroitus" OR "terän profiili" OR teroitus OR ProSharp OR luistinprofiili)'
@@ -435,16 +437,15 @@ for lang, q, loc, *kind in feeds:
         if not title or key in seen or not link.startswith("https://"): continue
         tf = fold(title)
         who = [p for ln, ps in (last_all if (gear_feed or tech_feed) else last).items() if re.search(r"\b" + re.escape(ln) + r"\b", tf) for p in ps]
-        if tech_feed and not who:
-            if not TECH.search(title) or NOTHOCKEY.search(title): continue
-        elif not who: continue
+        if (gear_feed or tech_feed) and (not TECH.search(title) or NOTHOCKEY.search(title) or NOTGEAR.search(title)): continue
+        if not who and not tech_feed: continue
         try: dt = parsedate_to_datetime(it.findtext("pubDate"))
         except Exception: continue  # noqa: BLE001
         if (now - dt).days > (90 if gear_feed else 60 if tech_feed else 7): continue
         seen.add(key)
         news.append({"kind": "news", "player": ", ".join(sorted({p["n"] for p in who}))[:80], "team": who[0]["t"] if who else "", "date": dt.strftime("%Y-%m-%dT%H:%MZ"),
                      "title": title[:220], "source": source[:60], "url": link, "lang": lang,
-                     "tag": "tech" if (tech_feed and not who) else "gear" if (gear_feed or tech_feed or GEAR.search(title)) else "rumor" if RUMOR.search(title) else ("move" if TRADE.search(title) else "news")})
+                     "tag": "tech" if (tech_feed and not who) else "gear" if (gear_feed or tech_feed or (TECH.search(title) and not NOTGEAR.search(title))) else "rumor" if RUMOR.search(title) else ("move" if TRADE.search(title) else "news")})
 news.sort(key=lambda r: r["date"], reverse=True)
 news = [n for n in news if n["tag"] not in ("gear", "tech")][:40] + [n for n in news if n["tag"] == "gear"][:12] + [n for n in news if n["tag"] == "tech"][:15]
 print("skate/blade articles", sum(1 for n in news if n["tag"] == "gear"), "skate innovations", sum(1 for n in news if n["tag"] == "tech"))
