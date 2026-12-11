@@ -58,6 +58,8 @@ const PCARDS = [
   { n: 'SCS.1', m: 'Elite (center glide)', r: null, shape: 'flat', rt: [8, 10, 8, 6], src: 'E', en: 'Flat midfoot with strongly rockered toe and heel: the most agile and explosive.', fi: 'Suora keskiosa, vahvasti pyöristetty kärki ja kanta: ketterin ja räjähtävin.' },
   { n: 'SCS.2', m: 'Elite (center glide)', r: null, shape: 'flat2', rt: [7, 8, 8, 8], src: 'E', en: 'Same flat midfoot as SCS.1, less rocker: more stable.', fi: 'Sama suora keskiosa kuin SCS.1, vähemmän pyöristystä: vakaampi.' },
 ];
+NW.pcLang = 'fi';   // default: Finnish on both pages
+const T = (k, en) => (NW.pcLang === 'fi' ? tr(k, en) : en);   // the Profiles tab has its own FI / EN switch
 const radColor = (R) => { const t = Math.max(0, Math.min(1, (Math.log(R) - Math.log(5)) / (Math.log(26) - Math.log(5)))); return 'hsl(' + Math.round(355 + t * (220 - 355 + 360)) % 360 + ' 72% ' + (55 - t * 8) + '%)'; };
 function bladeSVG(c) {
   const W = 300, H = 90, L = 0.95, N = 120, SC = 1500, top = 14, base = 44;  // blade ~290 mm; curve rise exaggerated
@@ -83,44 +85,47 @@ function bladeSVG(c) {
   const LY = base + 20;
   const lab = (x, t, y) => { const e = el('text', { x, y: y || LY, 'text-anchor': 'middle', 'font-size': 11, fill: '#e8eef6', 'font-weight': 700 }); e.textContent = t; };
   if (c.r) c.r.forEach((R, k) => { const cx = W - 10 - ((W - 20) * (k + 0.5)) / c.r.length; lab(cx, (k + 1) + ' · ' + R + "'"); });
-  else if (c.shape === 'flat' || c.shape === 'flat2') { lab(W * 0.83, tr('rock', 'rocker')); lab(W / 2, tr('flat', 'flat')); lab(W * 0.17, tr('rock', 'rocker')); }
-  else lab(W / 2, c.shape === 'ellipse' ? tr('ellc', 'ellipse curve') : tr('npub', 'radii not published'));
+  else if (c.shape === 'flat' || c.shape === 'flat2') { lab(W * 0.83, T('rock', 'rocker')); lab(W / 2, T('flat', 'flat')); lab(W * 0.17, T('rock', 'rocker')); }
+  else lab(W / 2, c.shape === 'ellipse' ? T('ellc', 'ellipse curve') : T('npub', 'radii not published'));
   // arrow: heel side = stability & speed, toe side = agility & acceleration
   const AY = H - 8;
   el('path', { d: `M8,${AY - 4} L16,${AY - 10} L16,${AY - 7} L${W - 16},${AY - 7} L${W - 16},${AY - 10} L${W - 8},${AY - 4} L${W - 16},${AY + 2} L${W - 16},${AY - 1} L16,${AY - 1} L16,${AY + 2} Z`, fill: '#f0a63a', opacity: '.9' });
-  const a1 = el('text', { x: 22, y: AY - 1.5, 'font-size': 8, fill: '#1b140d', 'font-weight': 800 }); a1.textContent = tr('arrL', 'STABILITY · SPEED');
-  const a2 = el('text', { x: W - 22, y: AY - 1.5, 'font-size': 8, fill: '#1b140d', 'font-weight': 800, 'text-anchor': 'end' }); a2.textContent = tr('arrR', 'AGILITY · ACCELERATION');
-  const t1 = el('text', { x: 10, y: top - 4, 'font-size': 9, fill: '#8ea3bf' }); t1.textContent = tr('heel', 'heel');
-  const t2 = el('text', { x: W - 10, y: top - 4, 'font-size': 9, fill: '#8ea3bf', 'text-anchor': 'end' }); t2.textContent = tr('toe', 'toe');
+  const a1 = el('text', { x: 22, y: AY - 1.5, 'font-size': 8, fill: '#1b140d', 'font-weight': 800 }); a1.textContent = T('arrL', 'STABILITY · SPEED');
+  const a2 = el('text', { x: W - 22, y: AY - 1.5, 'font-size': 8, fill: '#1b140d', 'font-weight': 800, 'text-anchor': 'end' }); a2.textContent = T('arrR', 'AGILITY · ACCELERATION');
+  const t1 = el('text', { x: 10, y: top - 4, 'font-size': 9, fill: '#8ea3bf' }); t1.textContent = T('heel', 'heel');
+  const t2 = el('text', { x: W - 10, y: top - 4, 'font-size': 9, fill: '#8ea3bf', 'text-anchor': 'end' }); t2.textContent = T('toe', 'toe');
   return svg;
 }
 function specTable() {
-  const fi = document.documentElement.lang === 'fi';
-  const wrap = mk('div', 'pf'); wrap.append(mk('h3', 'tx-h tx-h2', tr('sph', 'Blade profiles — what they are')));
-  wrap.append(mk('p', 'fn-note', tr('spint', 'The curve of the blade seen from the side (rise at toe and heel exaggerated). Colour = radius in each zone: red = short radius (agile), blue = long radius (stable, more glide). Numbers are radii in feet.')));
+  const fi = NW.pcLang === 'fi';
+  const wrap = mk('div', 'pf');
+  const sw = mk('div', 'pc-lang');
+  for (const [k, l] of [['fi', 'Suomeksi'], ['en', 'In English']]) { const b = mk('button', 'chip' + (NW.pcLang === k ? ' on' : ''), l); b.onclick = () => { NW.pcLang = k; dash.draw('newslist'); }; sw.append(b); }
+  wrap.append(sw); wrap.append(mk('h3', 'tx-h tx-h2', T('sph', 'Blade profiles — what they are')));
+  wrap.append(mk('p', 'fn-note', T('spint', 'The curve of the blade seen from the side (rise at toe and heel exaggerated). Colour = radius in each zone: red = short radius (agile), blue = long radius (stable, more glide). Numbers are radii in feet.')));
   const g = mk('div', 'pc-grid');
   for (const c of PCARDS) {
     const card = mk('div', 'pc'); card.append(mk('div', 'pc-n', c.n), mk('div', 'pc-m', (fi && c.m === 'Factory blade' ? 'Tehdasterä' : c.m) + (c.r ? ' · ' + c.r.map((R) => R + "'").join('–') : '')), bladeSVG(c));
     if (c.rt) { const rs = mk('div', 'pc-rt');
-      [[tr('acc', 'Acceleration'), 0], [tr('agi', 'Agility'), 1], [tr('spd', 'Speed'), 2], [tr('stb', 'Stability'), 3]].forEach(([l, k]) => {
+      [[T('acc', 'Acceleration'), 0], [T('agi', 'Agility'), 1], [T('spd', 'Speed'), 2], [T('stb', 'Stability'), 3]].forEach(([l, k]) => {
         const row = mk('div', 'pc-row'); row.append(mk('span', 'pc-l', l)); const bx = mk('span', 'pc-bx');
         for (let i = 1; i <= 10; i++) bx.append(mk('i', i <= c.rt[k] ? 'on' : null)); row.append(bx, mk('b', null, String(c.rt[k]))); rs.append(row); });
-      rs.append(mk('div', 'pc-src', c.src === 'E' ? tr('srcE', 'Rating: Elite Blade chart') : tr('srcH', 'Rating: dealer (Hejduk Sport)'))); card.append(rs); }
-    else card.append(mk('div', 'pc-src', tr('nort', 'No published rating')));
+      rs.append(mk('div', 'pc-src', c.src === 'E' ? T('srcE', 'Rating: Elite Blade chart') : T('srcH', 'Rating: dealer (Hejduk Sport)'))); card.append(rs); }
+    else card.append(mk('div', 'pc-src', T('nort', 'No published rating')));
     card.append(mk('p', 'pc-d', fi ? c.fi : c.en)); g.append(card);
   }
   // size tables by skate size (ProSharp template lists)
   const SIZES = [
     ['QUAD', [['Jr / 3XS', "4'-5'-7'-10'", '1–2'], ['Jr / XXS', "5'-7'-9'-11'", '3–4'], ['XS', "6'-8'-11'-12'", '5–6'], ['Zero', "6'-9'-11'-13'", '7–8'], ['0.5', "8'-10'-12'-14'", '9–10'], ['I', "6'-9'-12'-15'", '9–10'], ['II', "7'-10'-13'-16'", '11–12']]],
-    ['ZUPERIOR', [['Jr / 3XS', "5'-9'-13'", '1–2'], ['Jr / XXS', "5'-10'-13'", '3–4'], ['XS', "5'-11'-13'", '5–6'], ['S', "6'-12'-26'", '7–8'], ['M', "6'-13'-26'", '9–10'], ['L', "6'-14'-26'", '11–12'], ['V', "6'-17'-26'", tr('gk', 'goalie')]]],
-    ['ELLIPSE', [['Jr / 3XS', tr('ell', 'ellipse'), '1–2'], ['Jr / XXS', tr('ell', 'ellipse'), '3–4'], ['XS', tr('ell', 'ellipse'), '5–6'], ['Zero', tr('ell', 'ellipse'), '7–8'], ['I', tr('ell', 'ellipse'), '9–10'], ['II', tr('ell', 'ellipse'), '11–12']]],
+    ['ZUPERIOR', [['Jr / 3XS', "5'-9'-13'", '1–2'], ['Jr / XXS', "5'-10'-13'", '3–4'], ['XS', "5'-11'-13'", '5–6'], ['S', "6'-12'-26'", '7–8'], ['M', "6'-13'-26'", '9–10'], ['L', "6'-14'-26'", '11–12'], ['V', "6'-17'-26'", T('gk', 'goalie')]]],
+    ['ELLIPSE', [['Jr / 3XS', T('ell', 'ellipse'), '1–2'], ['Jr / XXS', T('ell', 'ellipse'), '3–4'], ['XS', T('ell', 'ellipse'), '5–6'], ['Zero', T('ell', 'ellipse'), '7–8'], ['I', T('ell', 'ellipse'), '9–10'], ['II', T('ell', 'ellipse'), '11–12']]],
   ];
   const sz = mk('div', 'pc-sizes');
-  for (const [fam, rows] of SIZES) { const b = mk('div', 'pc-sz'); b.append(mk('div', 'pc-szh', fam + ' ' + tr('szh', 'radius profile'))); const t = mk('table');
-    const h = mk('tr'); [tr('szn', 'Size'), tr('szr', 'Radii (toe → heel)'), tr('szs', 'Skate size')].forEach((x) => h.append(mk('th', null, x))); t.append(h);
+  for (const [fam, rows] of SIZES) { const b = mk('div', 'pc-sz'); b.append(mk('div', 'pc-szh', fam + ' ' + T('szh', 'radius profile'))); const t = mk('table');
+    const h = mk('tr'); [T('szn', 'Size'), T('szr', 'Radii (toe → heel)'), T('szs', 'Skate size')].forEach((x) => h.append(mk('th', null, x))); t.append(h);
     for (const [n, r, k] of rows) { const tr_ = mk('tr'); tr_.append(mk('td', null, fam.charAt(0) + fam.slice(1).toLowerCase() + ' ' + n), mk('td', 'sp-r', r), mk('td', null, k)); t.append(tr_); }
     b.append(t); sz.append(b); }
-  wrap.append(g, mk('h3', 'tx-h tx-h2', tr('szt', 'Template sizes by skate size')), sz, mk('p', 'fn-note', tr('spsrc', 'Radii: ProSharp template lists and Elite Blade / IW profile guide. Zones are drawn equal length; real templates also depend on holder size. Ratings from different sources are not directly comparable.')));
+  wrap.append(g, mk('h3', 'tx-h tx-h2', T('szt', 'Template sizes by skate size')), sz, mk('p', 'fn-note', T('spsrc', 'Radii: ProSharp template lists and Elite Blade / IW profile guide. Zones are drawn equal length; real templates also depend on holder size. Ratings from different sources are not directly comparable.')));
   return wrap;
 }
 function profileTable() {
