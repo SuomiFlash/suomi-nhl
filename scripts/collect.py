@@ -446,6 +446,27 @@ for lang, q, loc, *kind in feeds:
         news.append({"kind": "news", "player": ", ".join(sorted({p["n"] for p in who}))[:80], "team": who[0]["t"] if who else "", "date": dt.strftime("%Y-%m-%dT%H:%MZ"),
                      "title": title[:220], "source": source[:60], "url": link, "lang": lang,
                      "tag": "tech" if (tech_feed and not who) else "gear" if (gear_feed or tech_feed or (TECH.search(title) and not NOTGEAR.search(title))) else "rumor" if RUMOR.search(title) else ("move" if TRADE.search(title) else "news")})
+# Reddit (r/hockeyplayers, r/hockey, r/hockeygear): blade-profile talk, last 90 days. Atom feed; Reddit sometimes refuses
+# servers, so this is best effort and simply adds nothing when it does.
+ATOM = "{http://www.w3.org/2005/Atom}"
+for sub in ("hockeyplayers", "hockey", "hockeygear"):
+    q = '("skate profile" OR "blade profile" OR prosharp OR "radius of hollow" OR "quad profile" OR zuperior OR "flat spot")'
+    xml = get(f"https://www.reddit.com/r/{sub}/search.rss?q={quote(q)}&restrict_sr=1&sort=new&t=month", as_text=True)
+    if not xml: continue
+    try: root = ET.fromstring(xml)
+    except ET.ParseError: continue
+    for e in root.iter(ATOM + "entry"):
+        title = (e.findtext(ATOM + "title") or "").strip(); ln = e.find(ATOM + "link"); link = ln.get("href") if ln is not None else ""
+        try: dt = datetime.fromisoformat((e.findtext(ATOM + "updated") or "").replace("Z", "+00:00"))
+        except ValueError: continue
+        key = fold(title)[:80]
+        if not title or key in seen or not link.startswith("https://") or (now - dt).days > 90: continue
+        if not TECH.search(title) or NOTGEAR.search(title): continue
+        seen.add(key); tf = fold(title)
+        who = [p for ln_, ps in last_all.items() if re.search(r"\b" + re.escape(ln_) + r"\b", tf) for p in ps]
+        news.append({"kind": "news", "player": ", ".join(sorted({p["n"] for p in who}))[:80], "team": who[0]["t"] if who else "", "date": dt.strftime("%Y-%m-%dT%H:%MZ"),
+                     "title": title[:220], "source": "Reddit r/" + sub, "url": link, "lang": "en", "tag": "gear" if who else "tech"})
+    time.sleep(1)
 news.sort(key=lambda r: r["date"], reverse=True)
 news = [n for n in news if n["tag"] not in ("gear", "tech")][:40] + [n for n in news if n["tag"] == "gear"][:12] + [n for n in news if n["tag"] == "tech"][:15]
 print("skate/blade articles", sum(1 for n in news if n["tag"] == "gear"), "skate innovations", sum(1 for n in news if n["tag"] == "tech"))
