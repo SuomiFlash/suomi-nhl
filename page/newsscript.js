@@ -70,10 +70,22 @@ const PROFILES = [
   ["Casey Cizikas", "Zuperior S", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
   ["Johnny Boychuk", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
   ["All players (list dated 7/13)", "Old ProSharp Zuperior, Zuperior M, Quad I, Detroit 1", "ProSharp team list (c. 2017–2020)", 2, "", "Columbus Blue Jackets"],
+  ["Sidney Crosby", "Cag flat spot 30-60", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Evgeni Malkin", "Cag flat spot 40-80", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Cale Makar", "Cag flat spot 15-30", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Nathan MacKinnon", "Cag flat spot 35-65", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Quinn Hughes", "Cag flat spot 35-55", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Alex Pietrangelo", "Cag flat spot 35-65", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Pascal Dupuis", "Cag flat spot 35-65", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Phil Kessel", "Cag flat spot 30-55", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Ron Francis", "Cag flat spot 35-65", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Matt Cullen", "Cag flat spot 30-55", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["🇫🇮 Sami Kapanen", "Cag flat spot 40-80", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Jordan Staal", "Cag flat spot 30-60", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
+  ["Sergei Gonchar", "Cag flat spot 40-80", "K&K Skate Cag table (K&K calls it dated, a small sample)", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "cag"],
   ["Datsyuk, Zetterberg", "9' / 10'", "Stickers on game-used skates sold on eBay (ModSquad, 2014)", 2, "", "older"],
   ["Joe Pavelski", "12' / 13'", "Same eBay skate stickers (ModSquad, 2014)", 2, "", "older"],
   ["Peter Forsberg", "13'", "Same eBay skate stickers (ModSquad, 2014)", 2, "", "older"],
-  ["Crosby, Malkin, Makar, MacKinnon, Q. Hughes, Pietrangelo, Kessel, J. Staal", "Cag flat spot (mm): Crosby 30-60, Malkin 40-80, Makar 15-30, MacKinnon 35-65, Hughes 35-55, Pietrangelo 35-65, Kessel 30-55, Staal 30-60", "K&K retailer page, which itself calls the table old and a small sample", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "older"],
   ["Jordan Staal", "Custom Ultrasonic steel, pivot moved ~23 mm", "Reddit user (\"IIRC\")", 1, "", "older"],
   ["Carl Hagelin", "Zuperior M", "Sports2k forum", 1, "", "older"],
   ["Connor McDavid", "Unknown: 10', triple radius and others claimed", "Reddit, retailer blog — all disputed, nothing published", 0, "", "older"],
@@ -174,7 +186,7 @@ function profileTable() {
   [tr('pfp', 'Player'), tr('pfr', 'Claimed profile'), tr('pfs', 'Source'), tr('pfq', 'Reliability')].forEach((x) => h.append(mk('th', null, x)));
   t.append(h);
   const REL = [[tr('rel0', 'Unknown'), 'r0'], [tr('rel1', 'Weak'), 'r1'], [tr('rel2', 'Medium'), 'r2'], [tr('rel3', 'Strong'), 'r3']];
-  const GN = { own: tr('gown', 'Own'), single: tr('gsingle', 'Single sources'), older: tr('golder', 'Older and other claims') };
+  const GN = { own: tr('gown', 'Own'), single: tr('gsingle', 'Single sources'), older: tr('golder', 'Older and other claims'), cag: tr('gcag', 'Cag flat-spot profiles (K&K Skate)') };
   let lastG = null;
   for (const [p, prof, src, rel, url, g] of PROFILES) {
     if (g !== lastG) { const gr = mk('tr', 'pf-g'); const td = mk('td', null, GN[g] || g + ' — ' + tr('gpl', 'ProSharp list')); td.colSpan = 4; gr.append(td); t.append(gr); lastG = g; }
