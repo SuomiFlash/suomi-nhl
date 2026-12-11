@@ -84,3 +84,6 @@
 .pc-sz table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .pc-sz th { text-align: left !important; font-size: 9.5px; text-transform: uppercase; color: var(--mu); padding: 3px 4px; border-bottom: 1px solid var(--line); }
 .pc-sz td { text-align: left !important; padding: 4px; border-bottom: 1px solid rgba(36,56,90,.6); white-space: nowrap; }
+.pc-lang { display: flex; gap: 6px; justify-content: flex-end; margin: -2px 0 4px; }
+.pc-lang .chip { background: #0d1b2e; color: var(--mu); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12px; cursor: pointer; min-height: 30px; }
+.pc-lang .chip.on { background: var(--blue); color: #fff; border-color: var(--blue); }
