@@ -23,21 +23,60 @@ dash.draw('movelist', (el) => {
 });
 // ----- known player blade profiles (checked by hand: forums, retailers, ProSharp, NS News). Not published by the NHL or teams.
 const PROFILES = [
-  ['Flash', 'Polaris (previously Quad II)', 'Own skates', 3, ''],
-  ['Elias Pettersson', 'ProSharp Quad Zero', 'ProSharp video, reported by NS News', 3, 'https://www.nsnews.com/sports/pass-it-to-bulis/a-change-in-skate-profile-could-make-elias-pettersson-even-harder-to-handle-next-season-1.23911267'],
-  ['Connor Bedard', 'Ellipse', 'ProSharp Bauer Instagram; K&K: nothing official from the player', 2, 'https://www.instagram.com/prosharpbauer/'],
-  ['Datsyuk, Zetterberg', "9' / 10'", 'Stickers on game-used skates sold on eBay (ModSquad, 2014)', 2, ''],
-  ['Joe Pavelski', "12' / 13'", 'Same eBay skate stickers (ModSquad, 2014)', 2, ''],
-  ['Peter Forsberg', "13'", 'Same eBay skate stickers (ModSquad, 2014)', 2, ''],
-  ['Crosby, Malkin, Makar, MacKinnon, Q. Hughes, Pietrangelo, Kessel, J. Staal', 'Cag flat spot (mm): Crosby 30-60, Malkin 40-80, Makar 15-30, MacKinnon 35-65, Hughes 35-55, Pietrangelo 35-65, Kessel 30-55, Staal 30-60', 'K&K retailer page, which itself calls the table old and a small sample', 2, 'https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling'],
-  ['Auston Matthews', "9'-10' dual radius", 'K&K retailer page (no source)', 1, 'https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling'],
-  ['Marner, Marchand, Anders Lee, Barzal', 'Zuperior', 'K&K retailer page (no source)', 1, 'https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling'],
-  ['Quinn Hughes, John Tavares', 'Quad', 'K&K retailer page (no source)', 1, 'https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling'],
-  ['Brock Nelson, Torey Krug', 'Quad 0', 'Reddit user, no source', 1, ''],
-  ['Matthews (maybe McDavid)', '9.5 / 10.5 duo', 'Reddit user, no source', 1, ''],
-  ['Jordan Staal', 'Custom Ultrasonic steel, pivot moved ~23 mm', 'Reddit user ("IIRC")', 1, ''],
-  ['Carl Hagelin', 'Zuperior M', 'Sports2k forum', 1, ''],
-  ['Connor McDavid', "Unknown: 10', triple radius and others claimed", 'Reddit, retailer blog — all disputed, nothing published', 0, ''],
+  ["Flash", "Polaris (previously Quad II)", "Own skates", 3, "", "own"],
+  ["Elias Pettersson (VAN)", "ProSharp Quad Zero (list: Quad Zero–Detroit 1)", "ProSharp video, reported by NS News; ProSharp list", 3, "https://www.nsnews.com/sports/pass-it-to-bulis/a-change-in-skate-profile-could-make-elias-pettersson-even-harder-to-handle-next-season-1.23911267", "single"],
+  ["Connor Bedard", "Ellipse", "ProSharp Bauer Instagram; K&K: nothing official from the player", 2, "https://www.instagram.com/prosharpbauer/", "single"],
+  ["Quinn Hughes", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "Vancouver Canucks"],
+  ["Adam Gaudette", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "Vancouver Canucks"],
+  ["Mitch Marner", "Zuperior Small", "ProSharp team list (c. 2017–2020)", 2, "", "Toronto Maple Leafs"],
+  ["John Tavares", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "Toronto Maple Leafs"],
+  ["Auston Matthews", "9' / 10' (combi)", "ProSharp team list (c. 2017–2020)", 2, "", "Toronto Maple Leafs"],
+  ["Patrice Bergeron", "Zuperior M", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Brandon Carlo", "Quad I", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Zdeno Chara", "Quad II", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Matt Grzelcyk", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Torey Krug", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Brad Marchand", "Zuperior Small", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Charlie McAvoy", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["John Moore", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Joakim Nordström", "Zuperior Small", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Danton Heinen", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Jake DeBrusk", "Zuperior M", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["David Pastrňák", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "Boston Bruins"],
+  ["Thomas Greiss (G)", "Goalie Sam", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Nick Leddy", "Quad I", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Thomas Hickey", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Ryan Pulock", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Jordan Eberle", "9' – 10'", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Tanner Fritz", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Josh Bailey", "Custom (own)", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Mathew Barzal", "Zuperior S", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Tom Kühnhackl", "Quad I", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Cal Clutterbuck", "Flare", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Andrew Ladd", "10' – 11'", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Matt Martin", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Anthony Beauvillier", "Custom", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Luca Sbisa", "Grind and go (no profile)", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Scott Mayfield", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Devon Toews", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Anders Lee", "Zuperior S", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Michael Dal Colle", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Brock Nelson", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Ross Johnston", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Robin Lehner (G)", "Grind and go (no profile)", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Dennis Seidenberg", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["🇫🇮 Leo Komarov", "Finland blades", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["🇫🇮 Valtteri Filppula", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Casey Cizikas", "Zuperior S", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["Johnny Boychuk", "Quad Zero", "ProSharp team list (c. 2017–2020)", 2, "", "New York Islanders"],
+  ["All players (list dated 7/13)", "Old ProSharp Zuperior, Zuperior M, Quad I, Detroit 1", "ProSharp team list (c. 2017–2020)", 2, "", "Columbus Blue Jackets"],
+  ["Datsyuk, Zetterberg", "9' / 10'", "Stickers on game-used skates sold on eBay (ModSquad, 2014)", 2, "", "older"],
+  ["Joe Pavelski", "12' / 13'", "Same eBay skate stickers (ModSquad, 2014)", 2, "", "older"],
+  ["Peter Forsberg", "13'", "Same eBay skate stickers (ModSquad, 2014)", 2, "", "older"],
+  ["Crosby, Malkin, Makar, MacKinnon, Q. Hughes, Pietrangelo, Kessel, J. Staal", "Cag flat spot (mm): Crosby 30-60, Malkin 40-80, Makar 15-30, MacKinnon 35-65, Hughes 35-55, Pietrangelo 35-65, Kessel 30-55, Staal 30-60", "K&K retailer page, which itself calls the table old and a small sample", 2, "https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling", "older"],
+  ["Jordan Staal", "Custom Ultrasonic steel, pivot moved ~23 mm", "Reddit user (\"IIRC\")", 1, "", "older"],
+  ["Carl Hagelin", "Zuperior M", "Sports2k forum", 1, "", "older"],
+  ["Connor McDavid", "Unknown: 10', triple radius and others claimed", "Reddit, retailer blog — all disputed, nothing published", 0, "", "older"],
 ];
 // ----- profile cards: blade curve drawn from the radii (toe left → heel right), rating bars where a published rating exists
 // rating sources: E = Elite Blade ranking chart (via IW Hockey); H = dealer rating, Hejduk Sport (ProSharp profiles, 5-dot scale × 2)
@@ -135,7 +174,11 @@ function profileTable() {
   [tr('pfp', 'Player'), tr('pfr', 'Claimed profile'), tr('pfs', 'Source'), tr('pfq', 'Reliability')].forEach((x) => h.append(mk('th', null, x)));
   t.append(h);
   const REL = [[tr('rel0', 'Unknown'), 'r0'], [tr('rel1', 'Weak'), 'r1'], [tr('rel2', 'Medium'), 'r2'], [tr('rel3', 'Strong'), 'r3']];
-  for (const [p, prof, src, rel, url] of PROFILES) { const r = mk('tr');
+  const GN = { own: tr('gown', 'Own'), single: tr('gsingle', 'Single sources'), older: tr('golder', 'Older and other claims') };
+  let lastG = null;
+  for (const [p, prof, src, rel, url, g] of PROFILES) {
+    if (g !== lastG) { const gr = mk('tr', 'pf-g'); const td = mk('td', null, GN[g] || g + ' — ' + tr('gpl', 'ProSharp list')); td.colSpan = 4; gr.append(td); t.append(gr); lastG = g; }
+    const r = mk('tr');
     const sc = mk('td'); if (url) { const a = mk('a', null, src); a.href = url; a.target = '_blank'; a.rel = 'noopener'; sc.append(a); } else sc.textContent = src;
     const q = mk('td'); q.append(mk('span', 'pf-q ' + REL[rel][1], REL[rel][0]));
     r.append(mk('td', 'pf-pl', p), mk('td', null, prof), sc, q); t.append(r); }
