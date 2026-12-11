@@ -38,6 +38,91 @@ const PROFILES = [
   ['Carl Hagelin', 'Zuperior M', 'Sports2k forum', 1, ''],
   ['Connor McDavid', "Unknown: 10', triple radius and others claimed", 'Reddit, retailer blog — all disputed, nothing published', 0, ''],
 ];
+// ----- profile cards: blade curve drawn from the radii (toe left → heel right), rating bars where a published rating exists
+// rating sources: E = Elite Blade ranking chart (via IW Hockey); H = dealer rating, Hejduk Sport (ProSharp profiles, 5-dot scale × 2)
+const PCARDS = [
+  { n: 'Stock (single 10\')', m: 'Factory blade', r: [10], rt: [4, 5, 4, 4], src: 'E', en: 'One radius from toe to heel. The baseline: no gains in agility, speed or stability.', fi: 'Yksi säde kärjestä kantaan. Lähtötaso: ei parannusta ketteryyteen, nopeuteen eikä vakauteen.' },
+  { n: 'Combi 9–10', m: 'ProSharp', r: [9, 10], en: 'Two radii: a little quicker front, steadier back. Easy first step from factory blades.', fi: 'Kaksi sädettä: hieman nopeampi kärki, vakaampi kanta. Helppo ensiaskel tehdasteristä.' },
+  { n: 'Detroit 2', m: 'ProSharp', r: [13, 26], en: 'Long, flat back for big stability. Common for goalies and heavy defencemen.', fi: 'Pitkä, loiva takaosa antaa paljon vakautta. Yleinen maalivahdeilla ja raskailla puolustajilla.' },
+  { n: 'Double.1', m: 'Elite', r: [7, 13], rt: [6, 7, 6, 7], src: 'E', en: 'Strong glide with a slight forward pitch. Versatile.', fi: 'Hyvä liuku ja kevyt eteenpäin kallistus. Monipuolinen.' },
+  { n: 'Double.2', m: 'Elite', r: [8, 12], rt: [5, 6, 6, 6], src: 'E', en: 'Like Double.1 with less forward pitch.', fi: 'Kuten Double.1, mutta vähemmän kallistusta eteen.' },
+  { n: 'Zuperior M', m: 'ProSharp (triple)', r: [6, 13, 26], rt: [10, 8, 6, 6], src: 'H', en: 'Agility profile: on the toes, explosive starts, tight turns and corners. S/M/L sizes for lighter to heavier skaters.', fi: 'Ketteryysprofiili: painopiste varpailla, räjähtävät lähdöt, tiukat käännökset. S/M/L kevyestä raskaaseen.' },
+  { n: 'Triple.1', m: 'Elite', r: [6, 12, 16], rt: [6, 5, 8, 8], src: 'E', en: 'Agile toe, flatter heel: a balanced mix of agility, power and stability. Similar to Zuperior.', fi: 'Ketterä kärki, loivempi kanta: tasapainoinen sekoitus ketteryyttä, voimaa ja vakautta. Zuperiorin kaltainen.' },
+  { n: 'Quad Zero', m: 'ProSharp (quad)', r: [6, 9, 11, 13], en: 'The quickest quad, with shorter radii.', fi: 'Nopein quad, lyhyemmät säteet.' },
+  { n: 'Quad I', m: 'ProSharp (quad)', r: [6, 9, 12, 15], rt: [8, 6, 8, 8], src: 'H', en: 'Power profile: four zones for acceleration, transition, speed and stability; long powerful strides.', fi: 'Voimaprofiili: neljä vyöhykettä (kiihdytys, siirtymä, nopeus, vakaus); pitkä voimakas potku.' },
+  { n: 'Quad II', m: 'ProSharp (quad)', r: [7, 10, 13, 16], en: 'Like Quad I with more stability and top speed, for bigger skaters.', fi: 'Kuten Quad I, mutta vakaampi ja nopeampi; isommille pelaajille.' },
+  { n: 'Quad.1', m: 'Elite', r: [6, 9, 11, 13], rt: [5, 5, 7, 8], src: 'E', en: 'Lightest-feeling Elite quad; good balance of speed and stability.', fi: 'Eliten kevyin quad; hyvä tasapaino nopeuden ja vakauden välillä.' },
+  { n: 'Quad.2', m: 'Elite', r: [7, 10, 13, 16], rt: [4, 3, 9, 10], src: 'E', en: 'Built for stability and control; top speed, least agile.', fi: 'Tehty vakauteen ja hallintaan; huippunopeus, vähiten ketterä.' },
+  { n: 'Polaris', m: 'Elite (quad)', r: null, shape: 'quad', rt: [5, 7, 9, 9], src: 'E', en: 'Newest Elite quad: top speed and stability without losing agility. For north–south power skaters. Radii not published.', fi: 'Eliten uusin quad: huippunopeus ja vakaus ketteryydestä tinkimättä. Suoraviivaisille voimaluistelijoille. Säteitä ei ole julkaistu.' },
+  { n: 'Ellipse', m: 'ProSharp', r: null, shape: 'ellipse', rt: [6, 8, 8, 8], src: 'H', en: 'Dynamic profile: one smooth elliptical curve instead of circles, seamless from toe to heel.', fi: 'Dynaaminen profiili: ympyröiden sijaan yksi tasainen ellipsikaari, saumaton siirtymä kärjestä kantaan.' },
+  { n: 'SCS.1', m: 'Elite (center glide)', r: null, shape: 'flat', rt: [8, 10, 8, 6], src: 'E', en: 'Flat midfoot with strongly rockered toe and heel: the most agile and explosive.', fi: 'Suora keskiosa, vahvasti pyöristetty kärki ja kanta: ketterin ja räjähtävin.' },
+  { n: 'SCS.2', m: 'Elite (center glide)', r: null, shape: 'flat2', rt: [7, 8, 8, 8], src: 'E', en: 'Same flat midfoot as SCS.1, less rocker: more stable.', fi: 'Sama suora keskiosa kuin SCS.1, vähemmän pyöristystä: vakaampi.' },
+];
+const radColor = (R) => { const t = Math.max(0, Math.min(1, (Math.log(R) - Math.log(5)) / (Math.log(26) - Math.log(5)))); return 'hsl(' + Math.round(355 + t * (220 - 355 + 360)) % 360 + ' 72% ' + (55 - t * 8) + '%)'; };
+function bladeSVG(c) {
+  const W = 300, H = 90, L = 0.95, N = 120, SC = 1500, top = 14, base = 44;  // blade ~290 mm; curve rise exaggerated
+  const xs = [...Array(N + 1)].map((_, i) => -L / 2 + (L * i) / N);
+  let curv, seg;
+  if (c.r) { const n = c.r.length; seg = (x) => Math.min(n - 1, Math.floor(((x + L / 2) / L) * n)); curv = (x) => 1 / c.r[seg(x)]; }
+  else if (c.shape === 'ellipse') curv = (x) => 1 / (7 + 7 * ((x + L / 2) / L));
+  else if (c.shape === 'quad') { const rr = [6, 10, 12, 15]; seg = (x) => Math.min(3, Math.floor(((x + L / 2) / L) * 4)); curv = (x) => 1 / rr[seg(x)]; }
+  else { const roc = c.shape === 'flat' ? 6 : 9; curv = (x) => (Math.abs(x) < L * 0.17 ? 0 : 1 / roc); }
+  // integrate from the contact point (x = 0) outward: slope' = curvature
+  const y = new Array(N + 1).fill(0), mid = N / 2, dx = L / N;
+  for (const dir of [1, -1]) { let slope = 0, h = 0; for (let i = mid; i !== (dir > 0 ? N : 0); i += dir) { const xm = xs[i] + (dir * dx) / 2; slope += curv(xm) * dx; h += slope * dx; y[i + dir] = h; } }
+  const px = (i) => W - 10 - ((W - 20) * i) / N, py = (i) => base - Math.min(28, y[i] * SC);
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'pc-svg');
+  const el = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  let d = 'M' + px(0) + ',' + top + ' L' + px(N) + ',' + top; for (let i = N; i >= 0; i--) d += ' L' + px(i).toFixed(1) + ',' + py(i).toFixed(1); d += ' Z';
+  el('path', { d, fill: '#7d8ea6', opacity: '.55' });
+  el('rect', { x: px(0) + 14, y: 4, width: 22, height: 12, rx: 3, fill: '#7d8ea6', opacity: '.55' }); el('rect', { x: px(N) - 36, y: 4, width: 22, height: 12, rx: 3, fill: '#7d8ea6', opacity: '.55' });
+  // coloured zones along the bottom
+  const rAt = (i) => (c.r ? c.r[seg(xs[i])] : c.shape === 'quad' ? [6, 10, 12, 15][seg(xs[i])] : c.shape === 'ellipse' ? 7 + 7 * (i / N) : (Math.abs(xs[i]) < L * 0.17 ? 26 : (c.shape === 'flat' ? 6 : 9)));
+  for (let i = 0; i < N; i++) el('line', { x1: px(i), y1: py(i) + 2, x2: px(i + 1), y2: py(i + 1) + 2, stroke: radColor(rAt(i)), 'stroke-width': 5, 'stroke-linecap': 'butt' });
+  el('line', { x1: 6, y1: base + 4.5, x2: W - 6, y2: base + 4.5, stroke: '#3b4d68', 'stroke-dasharray': '3 3' });
+  const LY = base + 20;
+  const lab = (x, t, y) => { const e = el('text', { x, y: y || LY, 'text-anchor': 'middle', 'font-size': 11, fill: '#e8eef6', 'font-weight': 700 }); e.textContent = t; };
+  if (c.r) c.r.forEach((R, k) => { const cx = W - 10 - ((W - 20) * (k + 0.5)) / c.r.length; lab(cx, (k + 1) + ' · ' + R + "'"); });
+  else if (c.shape === 'flat' || c.shape === 'flat2') { lab(W * 0.83, tr('rock', 'rocker')); lab(W / 2, tr('flat', 'flat')); lab(W * 0.17, tr('rock', 'rocker')); }
+  else lab(W / 2, c.shape === 'ellipse' ? tr('ellc', 'ellipse curve') : tr('npub', 'radii not published'));
+  // arrow: heel side = stability & speed, toe side = agility & acceleration
+  const AY = H - 8;
+  el('path', { d: `M8,${AY - 4} L16,${AY - 10} L16,${AY - 7} L${W - 16},${AY - 7} L${W - 16},${AY - 10} L${W - 8},${AY - 4} L${W - 16},${AY + 2} L${W - 16},${AY - 1} L16,${AY - 1} L16,${AY + 2} Z`, fill: '#f0a63a', opacity: '.9' });
+  const a1 = el('text', { x: 22, y: AY - 1.5, 'font-size': 8, fill: '#1b140d', 'font-weight': 800 }); a1.textContent = tr('arrL', 'STABILITY · SPEED');
+  const a2 = el('text', { x: W - 22, y: AY - 1.5, 'font-size': 8, fill: '#1b140d', 'font-weight': 800, 'text-anchor': 'end' }); a2.textContent = tr('arrR', 'AGILITY · ACCELERATION');
+  const t1 = el('text', { x: 10, y: top - 4, 'font-size': 9, fill: '#8ea3bf' }); t1.textContent = tr('heel', 'heel');
+  const t2 = el('text', { x: W - 10, y: top - 4, 'font-size': 9, fill: '#8ea3bf', 'text-anchor': 'end' }); t2.textContent = tr('toe', 'toe');
+  return svg;
+}
+function specTable() {
+  const fi = document.documentElement.lang === 'fi';
+  const wrap = mk('div', 'pf'); wrap.append(mk('h3', 'tx-h tx-h2', tr('sph', 'Blade profiles — what they are')));
+  wrap.append(mk('p', 'fn-note', tr('spint', 'The curve of the blade seen from the side (rise at toe and heel exaggerated). Colour = radius in each zone: red = short radius (agile), blue = long radius (stable, more glide). Numbers are radii in feet.')));
+  const g = mk('div', 'pc-grid');
+  for (const c of PCARDS) {
+    const card = mk('div', 'pc'); card.append(mk('div', 'pc-n', c.n), mk('div', 'pc-m', (fi && c.m === 'Factory blade' ? 'Tehdasterä' : c.m) + (c.r ? ' · ' + c.r.map((R) => R + "'").join('–') : '')), bladeSVG(c));
+    if (c.rt) { const rs = mk('div', 'pc-rt');
+      [[tr('acc', 'Acceleration'), 0], [tr('agi', 'Agility'), 1], [tr('spd', 'Speed'), 2], [tr('stb', 'Stability'), 3]].forEach(([l, k]) => {
+        const row = mk('div', 'pc-row'); row.append(mk('span', 'pc-l', l)); const bx = mk('span', 'pc-bx');
+        for (let i = 1; i <= 10; i++) bx.append(mk('i', i <= c.rt[k] ? 'on' : null)); row.append(bx, mk('b', null, String(c.rt[k]))); rs.append(row); });
+      rs.append(mk('div', 'pc-src', c.src === 'E' ? tr('srcE', 'Rating: Elite Blade chart') : tr('srcH', 'Rating: dealer (Hejduk Sport)'))); card.append(rs); }
+    else card.append(mk('div', 'pc-src', tr('nort', 'No published rating')));
+    card.append(mk('p', 'pc-d', fi ? c.fi : c.en)); g.append(card);
+  }
+  // size tables by skate size (ProSharp template lists)
+  const SIZES = [
+    ['QUAD', [['Jr / 3XS', "4'-5'-7'-10'", '1–2'], ['Jr / XXS', "5'-7'-9'-11'", '3–4'], ['XS', "6'-8'-11'-12'", '5–6'], ['Zero', "6'-9'-11'-13'", '7–8'], ['0.5', "8'-10'-12'-14'", '9–10'], ['I', "6'-9'-12'-15'", '9–10'], ['II', "7'-10'-13'-16'", '11–12']]],
+    ['ZUPERIOR', [['Jr / 3XS', "5'-9'-13'", '1–2'], ['Jr / XXS', "5'-10'-13'", '3–4'], ['XS', "5'-11'-13'", '5–6'], ['S', "6'-12'-26'", '7–8'], ['M', "6'-13'-26'", '9–10'], ['L', "6'-14'-26'", '11–12'], ['V', "6'-17'-26'", tr('gk', 'goalie')]]],
+    ['ELLIPSE', [['Jr / 3XS', tr('ell', 'ellipse'), '1–2'], ['Jr / XXS', tr('ell', 'ellipse'), '3–4'], ['XS', tr('ell', 'ellipse'), '5–6'], ['Zero', tr('ell', 'ellipse'), '7–8'], ['I', tr('ell', 'ellipse'), '9–10'], ['II', tr('ell', 'ellipse'), '11–12']]],
+  ];
+  const sz = mk('div', 'pc-sizes');
+  for (const [fam, rows] of SIZES) { const b = mk('div', 'pc-sz'); b.append(mk('div', 'pc-szh', fam + ' ' + tr('szh', 'radius profile'))); const t = mk('table');
+    const h = mk('tr'); [tr('szn', 'Size'), tr('szr', 'Radii (toe → heel)'), tr('szs', 'Skate size')].forEach((x) => h.append(mk('th', null, x))); t.append(h);
+    for (const [n, r, k] of rows) { const tr_ = mk('tr'); tr_.append(mk('td', null, fam.charAt(0) + fam.slice(1).toLowerCase() + ' ' + n), mk('td', 'sp-r', r), mk('td', null, k)); t.append(tr_); }
+    b.append(t); sz.append(b); }
+  wrap.append(g, mk('h3', 'tx-h tx-h2', tr('szt', 'Template sizes by skate size')), sz, mk('p', 'fn-note', tr('spsrc', 'Radii: ProSharp template lists and Elite Blade / IW profile guide. Zones are drawn equal length; real templates also depend on holder size. Ratings from different sources are not directly comparable.')));
+  return wrap;
+}
 function profileTable() {
   const wrap = mk('div', 'pf'); wrap.append(mk('h3', 'tx-h', tr('pfh', 'Player blade profiles — what is known')));
   const tw = mk('div', 'fn-tablewrap'); const t = mk('table', 'pf-tab'); const h = mk('tr');
@@ -73,6 +158,7 @@ dash.draw('newslist', (el) => {
     out.push(mk('p', 'fn-note', tr('txsrc', 'Trades: ESPN transactions feed. Each trade is listed once, from one team\'s side.')));
     el.replaceChildren(...out); return;
   }
+  if (NW.newsTab === 'profiles') { el.replaceChildren(specTable()); return; }
   if (NW.newsTab === 'gear') {
     const items = rows.slice(0, 18).map((r) => { const a = mk('a', 'nw-item'); if (/^https:\/\//.test(r.url)) { a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; }
       const top = mk('div', 'nw-top'); top.append(mk('span', 'nw-chip ' + (r.tag === 'gear' ? 'gr' : 'tc'), r.tag === 'gear' ? tr('gear', 'Skates') : tr('tech', 'New tech')), mk('span', 'nw-meta', r.source + ' · ' + ago(r.date)));
