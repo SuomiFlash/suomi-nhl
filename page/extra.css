@@ -55,3 +55,12 @@
 .tx-tog.on { background: var(--gold); color: #0b1626; border-color: var(--gold); font-weight: 700; }
 .tx-item { padding: 9px 6px; border-bottom: 1px solid var(--line); border-radius: 4px; } .tx-item.fin { background: rgba(212, 169, 60, .1); }
 .tx-team { font-size: 12px; } .tx-txt { font-size: 13px; line-height: 1.4; margin-top: 3px; }
+.pf { margin-bottom: 6px; }
+.pf-tab { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; table-layout: fixed; }
+.pf-tab th:nth-child(1) { width: 24%; } .pf-tab th:nth-child(2) { width: 30%; } .pf-tab th:nth-child(3) { width: 31%; } .pf-tab th:nth-child(4) { width: 15%; }
+.pf-tab th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--mu); padding: 6px; border-bottom: 1px solid var(--line); }
+.pf-tab th, .pf-tab td { white-space: normal !important; overflow-wrap: anywhere; text-align: left !important; }
+.pf-tab td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.35; }
+.pf-pl { font-weight: 700; } .pf-tab a { color: #7fc3f5; }
+.pf-q { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
+.pf-q.r3 { background: #2f8f6f; color: #fff; } .pf-q.r2 { background: #b7791f; color: #fff; } .pf-q.r1 { background: #4a5f80; color: #fff; } .pf-q.r0 { background: #6b2f36; color: #fff; }
