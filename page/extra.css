@@ -87,3 +87,4 @@
 .pc-lang { display: flex; gap: 6px; justify-content: flex-end; margin: -2px 0 4px; }
 .pc-lang .chip { background: #0d1b2e; color: var(--mu); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12px; cursor: pointer; min-height: 30px; }
 .pc-lang .chip.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+.pf-g td { background: #0d1b2e; color: var(--gold) !important; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 8px 6px 5px !important; }
