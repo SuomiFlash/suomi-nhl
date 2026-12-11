@@ -21,6 +21,37 @@ dash.draw('movelist', (el) => {
     const top = mk('div', 'nw-top'); top.append(mk('b', null, r.player), mk('span', 'nw-chip ' + (r.move === 'team' ? 'tr' : 'mv'), r.move === 'team' ? tr('trade', 'Trade / move') : r.move === 'added' ? tr('callup', 'Call-up') : tr('down', 'Sent down')));
     c.append(top, mk('div', 'nw-meta', txt + ' · ' + NW.dshort(new Date(r.date + 'T00:00:00Z')))); return c; }));
 });
+// ----- known player blade profiles (checked by hand: forums, retailers, ProSharp, NS News). Not published by the NHL or teams.
+const PROFILES = [
+  ['Elias Pettersson', 'ProSharp Quad Zero', 'ProSharp video, reported by NS News', 3, 'https://www.nsnews.com/sports/pass-it-to-bulis/a-change-in-skate-profile-could-make-elias-pettersson-even-harder-to-handle-next-season-1.23911267'],
+  ['Connor Bedard', 'Ellipse', 'ProSharp Bauer Instagram; K&K: nothing official from the player', 2, 'https://www.instagram.com/prosharpbauer/'],
+  ['Datsyuk, Zetterberg', "9' / 10'", 'Stickers on game-used skates sold on eBay (ModSquad, 2014)', 2, ''],
+  ['Joe Pavelski', "12' / 13'", 'Same eBay skate stickers (ModSquad, 2014)', 2, ''],
+  ['Peter Forsberg', "13'", 'Same eBay skate stickers (ModSquad, 2014)', 2, ''],
+  ['Crosby, Malkin, Makar, MacKinnon, Q. Hughes, Pietrangelo, Kessel, J. Staal', 'Cag flat spot (mm): Crosby 30-60, Malkin 40-80, Makar 15-30, MacKinnon 35-65, Hughes 35-55, Pietrangelo 35-65, Kessel 30-55, Staal 30-60', 'K&K retailer page, which itself calls the table old and a small sample', 2, 'https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling'],
+  ['Auston Matthews', "9'-10' dual radius", 'K&K retailer page (no source)', 1, 'https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling'],
+  ['Marner, Marchand, Anders Lee, Barzal', 'Zuperior', 'K&K retailer page (no source)', 1, 'https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling'],
+  ['Quinn Hughes, John Tavares', 'Quad', 'K&K retailer page (no source)', 1, 'https://www.kkskate.com/blogs/research/elite-blade-performance-skate-profiling'],
+  ['Brock Nelson, Torey Krug', 'Quad 0', 'Reddit user, no source', 1, ''],
+  ['Matthews (maybe McDavid)', '9.5 / 10.5 duo', 'Reddit user, no source', 1, ''],
+  ['Jordan Staal', 'Custom Ultrasonic steel, pivot moved ~23 mm', 'Reddit user ("IIRC")', 1, ''],
+  ['Carl Hagelin', 'Zuperior M', 'Sports2k forum', 1, ''],
+  ['Connor McDavid', "Unknown: 10', triple radius and others claimed", 'Reddit, retailer blog — all disputed, nothing published', 0, ''],
+];
+function profileTable() {
+  const wrap = mk('div', 'pf'); wrap.append(mk('h3', 'tx-h', tr('pfh', 'Player blade profiles — what is known')));
+  const tw = mk('div', 'fn-tablewrap'); const t = mk('table', 'pf-tab'); const h = mk('tr');
+  [tr('pfp', 'Player'), tr('pfr', 'Claimed profile'), tr('pfs', 'Source'), tr('pfq', 'Reliability')].forEach((x) => h.append(mk('th', null, x)));
+  t.append(h);
+  const REL = [[tr('rel0', 'Unknown'), 'r0'], [tr('rel1', 'Weak'), 'r1'], [tr('rel2', 'Medium'), 'r2'], [tr('rel3', 'Strong'), 'r3']];
+  for (const [p, prof, src, rel, url] of PROFILES) { const r = mk('tr');
+    const sc = mk('td'); if (url) { const a = mk('a', null, src); a.href = url; a.target = '_blank'; a.rel = 'noopener'; sc.append(a); } else sc.textContent = src;
+    const q = mk('td'); q.append(mk('span', 'pf-q ' + REL[rel][1], REL[rel][0]));
+    r.append(mk('td', 'pf-pl', p), mk('td', null, prof), sc, q); t.append(r); }
+  tw.append(t); wrap.append(tw, mk('p', 'fn-note', tr('pfnote', 'Profiles are private equipment details: only Pettersson has said his on camera. Searched: news, Reddit, HFBoards, ModSquad, Sports2k, SabreSpace, retailer blogs, ProSharp. Nothing indexed on X.')));
+  wrap.append(mk('h3', 'tx-h tx-h2', tr('pfart', 'Articles: skates, blades and new tech')));
+  return wrap;
+}
 dash.draw('newslist', (el) => {
   let rows = dash.data('news').data.filter((r) => r.kind === 'news' && (r.tag !== 'tech' || NW.newsTab === 'gear'));
   if (NW.newsTab !== 'all') rows = rows.filter((r) => r.tag === NW.newsTab || (NW.newsTab === 'gear' && r.tag === 'tech') || (NW.newsTab === 'fi' && r.lang === 'fi'));
@@ -41,6 +72,12 @@ dash.draw('newslist', (el) => {
       a.append(top, mk('div', 'nw-title', r.title), mk('div', 'nw-who', r.player)); return a; }));
     out.push(mk('p', 'fn-note', tr('txsrc', 'Trades: ESPN transactions feed. Each trade is listed once, from one team\'s side.')));
     el.replaceChildren(...out); return;
+  }
+  if (NW.newsTab === 'gear') {
+    const items = rows.slice(0, 18).map((r) => { const a = mk('a', 'nw-item'); if (/^https:\/\//.test(r.url)) { a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; }
+      const top = mk('div', 'nw-top'); top.append(mk('span', 'nw-chip ' + (r.tag === 'gear' ? 'gr' : 'tc'), r.tag === 'gear' ? tr('gear', 'Skates') : tr('tech', 'New tech')), mk('span', 'nw-meta', r.source + ' · ' + ago(r.date)));
+      a.append(top, mk('div', 'nw-title', r.title), mk('div', 'nw-who', r.player)); return a; });
+    el.replaceChildren(profileTable(), ...(items.length ? items : [mk('p', 'fn-note', tr('nogear', 'No new articles right now.'))])); return;
   }
   if (!rows.length) { el.replaceChildren(mk('p', 'fn-note', NW.newsTab === 'gear' ? tr('nogear', 'No articles about skates or blades right now: player stories (Finns and NHL top scorers, last 90 days) are rare, and new skate and blade tech is shown from the last 60 days.') : tr('nonews', 'Nothing in this category in the last few days.'))); return; }
   el.replaceChildren(...rows.slice(0, 18).map((r) => { const a = mk('a', 'nw-item'); if (/^https:\/\//.test(r.url)) { a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; }
