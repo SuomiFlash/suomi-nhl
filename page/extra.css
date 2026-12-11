@@ -64,3 +64,23 @@
 .pf-pl { font-weight: 700; } .pf-tab a { color: #7fc3f5; }
 .pf-q { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
 .pf-q.r3 { background: #2f8f6f; color: #fff; } .pf-q.r2 { background: #b7791f; color: #fff; } .pf-q.r1 { background: #4a5f80; color: #fff; } .pf-q.r0 { background: #6b2f36; color: #fff; }
+.sp-tab th:nth-child(1) { width: 18%; } .sp-tab th:nth-child(2) { width: 11%; } .sp-tab th:nth-child(3) { width: 21%; } .sp-tab th:nth-child(4) { width: 32%; } .sp-tab th:nth-child(5) { width: 18%; }
+.sp-r { font-variant-numeric: tabular-nums; color: var(--gold); }
+.pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; margin-top: 8px; }
+.pc { background: #0d1b2e; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.pc-n { font-size: 17px; font-weight: 900; letter-spacing: .02em; text-transform: uppercase; }
+.pc-m { font-size: 11px; color: var(--mu); margin: 2px 0 4px; }
+.pc-svg { width: 100%; height: auto; display: block; margin: 2px 0 6px; }
+.pc-rt { margin: 4px 0 6px; }
+.pc-row { display: grid; grid-template-columns: 82px 1fr 16px; align-items: center; gap: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--mu); margin: 3px 0; }
+.pc-row b { color: var(--tx); font-size: 11px; text-align: right; }
+.pc-bx { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+.pc-bx i { height: 9px; background: #24385a; border-radius: 1px; } .pc-bx i.on { background: #d6343f; }
+.pc-src { font-size: 10px; color: var(--mu); margin: 4px 0; }
+.pc-d { font-size: 12.5px; line-height: 1.4; margin: 6px 0 0; }
+.pc-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; margin-top: 6px; }
+.pc-sz { background: #0d1b2e; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.pc-szh { font-weight: 900; font-size: 14px; letter-spacing: .03em; margin-bottom: 6px; }
+.pc-sz table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pc-sz th { text-align: left !important; font-size: 9.5px; text-transform: uppercase; color: var(--mu); padding: 3px 4px; border-bottom: 1px solid var(--line); }
+.pc-sz td { text-align: left !important; padding: 4px; border-bottom: 1px solid rgba(36,56,90,.6); white-space: nowrap; }
