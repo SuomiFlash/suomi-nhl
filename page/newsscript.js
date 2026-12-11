@@ -23,6 +23,7 @@ dash.draw('movelist', (el) => {
 });
 // ----- known player blade profiles (checked by hand: forums, retailers, ProSharp, NS News). Not published by the NHL or teams.
 const PROFILES = [
+  ['Flash', 'Polaris (previously Quad II)', 'Own skates', 3, ''],
   ['Elias Pettersson', 'ProSharp Quad Zero', 'ProSharp video, reported by NS News', 3, 'https://www.nsnews.com/sports/pass-it-to-bulis/a-change-in-skate-profile-could-make-elias-pettersson-even-harder-to-handle-next-season-1.23911267'],
   ['Connor Bedard', 'Ellipse', 'ProSharp Bauer Instagram; K&K: nothing official from the player', 2, 'https://www.instagram.com/prosharpbauer/'],
   ['Datsyuk, Zetterberg', "9' / 10'", 'Stickers on game-used skates sold on eBay (ModSquad, 2014)', 2, ''],
